@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>澜湄生灵 · 跨境生物多样性科普 | Species of the Lancang–Mekong</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 12c2.5-3 5-3 7.5 0s5 3 7.5 0c-2.5-3-5-3-7.5 0s-5 3-7.5 0Z"
+              fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="5.5" cy="6.5" r="1.6" fill="currentColor"/>
+        <circle cx="18.5" cy="17.5" r="1.6" fill="currentColor"/>
+      </svg>
+      <span data-i18n="brand">澜湄生灵</span>
+    </a>
+    <div class="search-wrap">
+      <form class="search" id="searchForm" role="search">
+        <input class="search-input" id="searchInput" type="text" autocomplete="off"
+               placeholder="输入物种名或关键词" data-i18n-ph="searchPlaceholder">
+        <select class="search-select" id="searchSelect" aria-label="选择数据源"></select>
+        <button class="search-btn" type="submit" data-i18n="searchBtn">搜索</button>
+      </form>
+      <div class="site-results" id="siteResults" hidden></div>
+    </div>
+    <div class="lang-area">
+      <span class="lang-hint" data-i18n="langLabel">语言</span>
+      <div class="lang-switch" id="langSwitch"><!-- 由 app.js 生成语言按钮 --></div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="hero-kicker" data-i18n="heroKicker"></p>
+      <h1 data-i18n="heroTitle"></h1>
+      <p class="hero-sub" data-i18n="heroSub"></p>
+    </div>
+    <svg class="river" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 60 C150 30 300 30 450 55 S750 80 900 55 1100 25 1200 45"
+            fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+      <path d="M0 72 C180 45 330 45 480 68 S780 88 930 66 1110 40 1200 56"
+            fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/>
+    </svg>
+  </section>
+
+  <section class="intro">
+    <h2 data-i18n="introTitle"></h2>
+    <p data-i18n="intro"></p>
+  </section>
+
+  <section class="filters" aria-label="筛选器">
+    <div class="filter-row">
+      <span class="filter-label" data-i18n="filterGroup"></span>
+      <div class="chips" id="filterGroup"></div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label" data-i18n="filterIucn"></span>
+      <div class="chips" id="filterIucn"></div>
+    </div>
+    <p class="count" id="count"></p>
+  </section>
+
+  <main class="cards" id="cards"></main>
+
+  <section class="share">
+    <h2 data-i18n="shareTitle"></h2>
+    <p data-i18n="shareText"></p>
+  </section>
+
+  <footer>
+    <h3 class="src-title" data-i18n="srcLabel"></h3>
+    <ul class="src-list" id="srcList"></ul>
+    <p class="foot-note" id="footNote"></p>
+    <p class="disclaimer" data-i18n="disclaimer"></p>
+    <p class="updated" id="updated"></p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

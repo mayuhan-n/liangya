@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>澜湄科普核验助手 · 内容准确性提示与来源校验</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="ck-topbar">
+    <a class="ck-brand" href="#">
+      <svg class="ck-brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 3 4 12l5 9M15 3l5 9-5 9" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span data-i18n="brand">澜湄科普核验助手</span>
+    </a>
+    <div class="ck-lang-area">
+      <span class="ck-lang-hint" data-i18n="langLabel">语言</span>
+      <div class="ck-lang-switch" id="ckLangSwitch"><!-- 由 app.js 生成 --></div>
+    </div>
+  </header>
+
+  <section class="ck-hero">
+    <h1 data-i18n="heroTitle"></h1>
+    <p data-i18n="heroSub"></p>
+  </section>
+
+  <main class="ck-main">
+    <section class="ck-inputbox">
+      <label class="ck-input-label" for="ckText" data-i18n="inputLabel"></label>
+      <textarea id="ckText" class="ck-textarea" rows="8" data-i18n-ph="placeholder"></textarea>
+      <div class="ck-btns">
+        <button class="ck-btn ck-btn-primary" id="ckCheckBtn" type="button" data-i18n="checkBtn"></button>
+        <button class="ck-btn" id="ckSampleBtn" type="button" data-i18n="sampleBtn"></button>
+        <button class="ck-btn" id="ckClearBtn" type="button" data-i18n="clearBtn"></button>
+      </div>
+    </section>
+
+    <section class="ck-quiz">
+      <h2 data-i18n="quizTitle"></h2>
+      <p class="ck-quiz-hint" data-i18n="quizHint"></p>
+      <div class="ck-quiz-card" id="ckQuizCard"><!-- 由 app.js 渲染 --></div>
+    </section>
+
+    <section class="ck-result" aria-live="polite">
+      <h2 data-i18n="resultTitle"></h2>
+      <p class="ck-count" id="ckCount"></p>
+      <div class="ck-cards" id="ckCards"></div>
+    </section>
+
+    <section class="ck-sci">
+      <h2 data-i18n="sciTitle"></h2>
+      <p class="ck-count" id="ckSciCount"></p>
+      <div class="ck-sci-cards" id="ckSciList"></div>
+    </section>
+  </main>
+
+  <footer class="ck-footer">
+    <p class="ck-disclaimer" data-i18n="disclaimer"></p>
+    <p class="ck-note" data-i18n="footnote"></p>
+    <p class="ck-updated" data-i18n="updated"></p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

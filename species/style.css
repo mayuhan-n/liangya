@@ -1,0 +1,289 @@
+/* 澜湄生灵 · 科普页样式（纯静态，不依赖任何外部资源） */
+
+:root {
+  --ink: #1f2d27;            /* 主文字：深墨绿 */
+  --ink-soft: #54645c;       /* 次级文字 */
+  --paper: #f6f3ea;          /* 页面底色：米白 */
+  --card: #ffffff;           /* 卡片底色 */
+  --line: #e2ddd0;           /* 分隔线 */
+  --deep: #0e4036;           /* 深绿（页头/横幅） */
+  --teal: #14695a;           /* 主色 */
+  --accent: #b07d2b;         /* 点缀金 */
+  --cr: #b4232a;             /* IUCN 极危 */
+  --en: #c05621;             /* IUCN 濒危 */
+  --lc: #1d7a3f;             /* IUCN 无危 */
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: -apple-system, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.75;
+}
+
+/* 东南亚各语种的字体回退（第 2 步多语种启用） */
+html[lang="lo"] body { font-family: "Lao UI", "Noto Sans Lao", "DokChampa", sans-serif; }
+html[lang="th"] body { font-family: "Leelawadee UI", "Noto Sans Thai", "Tahoma", sans-serif; }
+html[lang="my"] body { font-family: "Myanmar Text", "Noto Sans Myanmar", sans-serif; }
+html[lang="km"] body { font-family: "Khmer UI", "Noto Sans Khmer", "DaunPenh", sans-serif; }
+html[lang="vi"] body { font-family: "Segoe UI", "Noto Sans", "Microsoft YaHei", sans-serif; }
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  padding: 12px clamp(16px, 4vw, 40px);
+  background: rgba(246, 243, 234, .92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 700; font-size: 1.12rem; letter-spacing: .05em;
+  color: var(--deep); text-decoration: none;
+}
+.brand-mark { width: 26px; height: 26px; color: var(--teal); }
+
+.lang-area { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lang-hint { font-size: .85rem; color: var(--ink-soft); }
+
+.lang-switch { display: flex; gap: 6px; flex-wrap: wrap; }
+.lang-btn {
+  font-family: inherit;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: .88rem;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.lang-btn:hover:not(:disabled) { border-color: var(--teal); color: var(--teal); }
+.lang-btn.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.lang-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------- 权威资料搜索框 ---------- */
+.search-wrap {
+  position: relative;
+  flex: 1 1 320px; min-width: 260px; max-width: 620px;
+  margin: 0 14px;
+}
+.search { display: flex; align-items: center; gap: 6px; width: 100%; }
+.search-input {
+  flex: 1 1 auto; min-width: 120px;
+  padding: 7px 14px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); font-family: inherit; font-size: .88rem; color: var(--ink);
+  outline: none; transition: border-color .15s ease, box-shadow .15s ease;
+}
+.search-input:focus { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(20, 105, 90, .12); }
+.search-select {
+  padding: 7px 10px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); font-family: inherit; font-size: .85rem; color: var(--ink);
+  outline: none; cursor: pointer;
+}
+.search-select:focus { border-color: var(--teal); }
+.search-btn {
+  padding: 7px 16px;
+  border: 1px solid var(--teal); border-radius: 999px;
+  background: var(--teal); color: #fff;
+  font-family: inherit; font-size: .88rem; cursor: pointer;
+  transition: background .15s ease;
+}
+.search-btn:hover { background: var(--deep); }
+
+/* 站内搜索下拉结果 */
+.site-results {
+  position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 30;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(31, 45, 39, .16);
+  max-height: 320px; overflow: auto; padding: 6px;
+}
+.site-results[hidden] { display: none; }
+.site-item {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 10px; border-radius: 8px; cursor: pointer;
+}
+.site-item:hover { background: var(--paper); }
+.si-name { font-weight: 600; color: var(--deep); }
+.si-sci { font-style: italic; color: var(--ink-soft); font-size: .82rem; }
+.site-empty { padding: 12px; color: var(--ink-soft); font-size: .88rem; text-align: center; }
+
+/* 卡片定位高亮闪烁 */
+.card.flash { animation: flash 1.6s ease; }
+@keyframes flash {
+  0%, 45% { box-shadow: 0 0 0 3px var(--accent); }
+  100% { box-shadow: 0 10px 22px rgba(31, 45, 39, .09); }
+}
+
+/* ---------- 横幅 ---------- */
+.hero {
+  position: relative;
+  background:
+    radial-gradient(1100px 420px at 82% -20%, rgba(255, 255, 255, .14), transparent 60%),
+    linear-gradient(135deg, #0a2f28 0%, #11594b 55%, #0e4036 100%);
+  color: #f2f0e6;
+  overflow: hidden;
+}
+.hero-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: clamp(44px, 8vw, 88px) clamp(16px, 4vw, 40px) 40px;
+}
+.hero-kicker {
+  font-size: .92rem; letter-spacing: .18em;
+  color: #bcd9cd; margin-bottom: 14px;
+}
+.hero h1 {
+  font-family: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+  font-size: clamp(1.7rem, 5vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: .04em;
+}
+.hero-sub {
+  margin-top: 18px; max-width: 720px;
+  color: #cfe0d7; font-size: .98rem;
+}
+.river { position: absolute; left: 0; bottom: 0; width: 100%; height: 90px; display: block; }
+
+/* ---------- 引言 ---------- */
+.intro {
+  max-width: 980px; margin: clamp(30px, 5vw, 46px) auto 0;
+  padding: 0 clamp(16px, 4vw, 40px);
+  background:
+    linear-gradient(180deg, transparent, rgba(20, 105, 90, .05));
+  border-radius: var(--radius);
+}
+.intro h2 {
+  font-family: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+  color: var(--deep);
+  font-size: 1.35rem;
+  padding: 18px 0 0;
+}
+.intro p { padding: 12px 0 22px; color: var(--ink-soft); font-size: .98rem; }
+
+/* ---------- 筛选 ---------- */
+.filters {
+  max-width: 980px; margin: 18px auto 0;
+  padding: 0 clamp(16px, 4vw, 40px);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.filter-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.filter-label {
+  font-size: .88rem; color: var(--ink-soft);
+  min-width: 64px; font-weight: 600;
+}
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  font-family: inherit;
+  padding: 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: .88rem;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.chip:hover { border-color: var(--teal); }
+.chip.on { background: var(--deep); border-color: var(--deep); color: #fff; }
+.count { font-size: .85rem; color: var(--ink-soft); margin-top: 4px; }
+
+/* ---------- 卡片 ---------- */
+.cards {
+  max-width: 980px;
+  margin: 26px auto 0;
+  padding: 0 clamp(16px, 4vw, 40px);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 20px 16px;
+  display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 1px 2px rgba(31, 45, 39, .04);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(31, 45, 39, .09); }
+.card-head { border-left: 4px solid var(--teal); padding-left: 10px; }
+.card-name { font-size: 1.18rem; color: var(--deep); line-height: 1.4; }
+.card-sci { font-style: italic; font-size: .92rem; color: var(--ink-soft); }
+
+.badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge { font-size: .78rem; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.badge-grp { background: #e8ecdf; color: #3f5247; }
+.iucn-CR { background: #fbe4e4; color: var(--cr); border: 1px solid #eab9b9; }
+.iucn-EN { background: #faeadb; color: var(--en); border: 1px solid #e7c6a3; }
+.iucn-LC { background: #e3f2e6; color: var(--lc); border: 1px solid #bcdcc4; }
+.iucn-VU { background: #f6ecc7; color: #8a6d1a; border: 1px solid #e0d08b; }
+
+.card-desc { font-size: .92rem; color: var(--ink); }
+
+.meta h4 {
+  font-size: .8rem; color: var(--ink-soft);
+  font-weight: 600; margin: 6px 0 4px; letter-spacing: .04em;
+}
+.tag { display: inline-block; margin: 0 6px 6px 0; padding: 1px 9px; font-size: .8rem;
+  background: var(--paper); color: var(--ink-soft); border-radius: 6px; }
+.meta .role { font-size: .88rem; color: var(--ink-soft); }
+
+.card-links { margin-top: auto; padding-top: 8px; display: flex; gap: 12px; flex-wrap: wrap; }
+.card-links a { font-size: .85rem; color: var(--teal); text-decoration: none; border-bottom: 1px dashed var(--teal); }
+.card-links a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ---------- 共同体叙事 ---------- */
+.share {
+  max-width: 980px; margin: 40px auto 0;
+  padding: 26px clamp(16px, 4vw, 40px);
+  background: linear-gradient(135deg, var(--deep), #17624f);
+  color: #eaf2ec; border-radius: var(--radius);
+}
+.share h2 {
+  font-family: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+  font-size: 1.3rem; margin-bottom: 10px; color: #f4f7f2;
+}
+.share p { font-size: .95rem; color: #cfe0d7; max-width: 860px; }
+
+/* ---------- 页脚 ---------- */
+footer {
+  max-width: 980px; margin: 46px auto 0;
+  padding: 0 clamp(16px, 4vw, 40px) 46px;
+  color: var(--ink-soft); font-size: .88rem;
+}
+footer .src-title { color: var(--deep); font-size: 1rem; margin-bottom: 8px; }
+.src-list { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 22px; margin-bottom: 12px; }
+.src-list a { color: var(--teal); text-decoration: none; border-bottom: 1px dashed var(--teal); }
+.src-list a:hover { color: var(--accent); border-color: var(--accent); }
+.foot-note, .disclaimer { margin-top: 6px; }
+.disclaimer { color: var(--accent); }
+.updated { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 10px; }
+
+/* ---------- 物种图片占位容器 ---------- */
+.thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 9px 9px 0 0;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, #eef3ec 0%, #e4ecdf 100%);
+  margin: 0;
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb--empty {
+  display: flex; align-items: center; justify-content: center;
+  border: 1px dashed #c8d4c4;
+}
+.thumb-hint { color: #8aa08d; font-size: .82rem; letter-spacing: .04em; }

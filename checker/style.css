@@ -1,0 +1,151 @@
+/* 科普内容核验助手样式（类名统一 ck- 前缀，纯本地资源） */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  background: #f4f7f4;
+  color: #22342b;
+  line-height: 1.7;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- 顶栏 ---------- */
+.ck-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 24px; background: #1c5d43; color: #fff; flex-wrap: wrap; gap: 10px;
+}
+.ck-brand {
+  display: flex; align-items: center; gap: 10px;
+  color: #fff; text-decoration: none; font-size: 18px; font-weight: 600;
+}
+.ck-brand-mark { width: 24px; height: 24px; }
+.ck-lang-area { display: flex; align-items: center; gap: 10px; }
+.ck-lang-hint { font-size: 13px; opacity: .85; }
+.ck-lang-switch { display: flex; gap: 4px; flex-wrap: wrap; }
+.ck-lang-btn {
+  border: 1px solid rgba(255,255,255,.5); background: transparent; color: #fff;
+  padding: 4px 10px; border-radius: 14px; cursor: pointer; font-size: 13px;
+}
+.ck-lang-btn:hover { background: rgba(255,255,255,.15); }
+.ck-lang-btn.on { background: #fff; color: #1c5d43; border-color: #fff; font-weight: 600; }
+.ck-lang-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------- 导语 ---------- */
+.ck-hero { padding: 36px 24px 8px; max-width: 860px; margin: 0 auto; width: 100%; }
+.ck-hero h1 { font-size: 26px; color: #1c5d43; margin-bottom: 8px; }
+.ck-hero p { color: #51635a; }
+
+/* ---------- 主体 ---------- */
+.ck-main { flex: 1; max-width: 860px; margin: 0 auto; padding: 24px; width: 100%; }
+
+.ck-inputbox {
+  background: #fff; border: 1px solid #dfe9e2; border-radius: 12px;
+  padding: 20px; box-shadow: 0 2px 10px rgba(28,93,67,.06);
+}
+.ck-input-label { display: block; font-weight: 600; margin-bottom: 8px; color: #1c5d43; }
+.ck-textarea {
+  width: 100%; min-height: 160px; resize: vertical; border: 1px solid #c8d8cf;
+  border-radius: 8px; padding: 12px; font: inherit; color: inherit; background: #fbfdfb;
+}
+.ck-textarea:focus { outline: 2px solid #2f7d5c; border-color: transparent; }
+.ck-btns { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.ck-btn {
+  border: 1px solid #2f7d5c; background: #fff; color: #1c5d43;
+  padding: 9px 18px; border-radius: 8px; cursor: pointer; font-size: 15px;
+}
+.ck-btn:hover { background: #eef6f1; }
+.ck-btn-primary { background: #1c5d43; color: #fff; border-color: #1c5d43; }
+.ck-btn-primary:hover { background: #154a35; }
+
+/* ---------- 结果 ---------- */
+.ck-result { margin-top: 28px; }
+.ck-result h2 { font-size: 20px; color: #1c5d43; }
+
+/* ---------- 学名校对（GBIF 联网） ---------- */
+.ck-sci { margin-top: 28px; }
+.ck-sci h2 { font-size: 20px; color: #1c5d43; }
+.ck-sci-cards { display: flex; flex-direction: column; gap: 10px; }
+.ck-scicard {
+  background: #fff; border: 1px solid #dfe9e2; border-left-width: 5px; border-radius: 10px;
+  padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline;
+}
+.ck-scicard .ck-name { font-style: italic; font-weight: 600; }
+.ck-scicard.ck-sci-ok { border-left-color: #1c5d43; }
+.ck-scicard.ck-sci-warn { border-left-color: #b9770e; }
+.ck-scicard a { color: #1c5d43; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 学习卡（随机抽题） ---------- */
+.ck-quiz { margin-top: 28px; }
+.ck-quiz h2 { font-size: 20px; color: #1c5d43; }
+.ck-quiz-hint { color: #6a7a71; margin: 6px 0 14px; font-size: 14px; }
+.ck-quiz-card {
+  background: #fff; border: 1px solid #dfe9e2; border-radius: 12px;
+  padding: 18px 20px; cursor: pointer; user-select: none;
+  box-shadow: 0 2px 10px rgba(28,93,67,.06);
+  transition: box-shadow .15s, transform .15s;
+}
+.ck-quiz-card:hover { box-shadow: 0 4px 16px rgba(28,93,67,.14); transform: translateY(-2px); }
+.ck-quiz-badge {
+  display: inline-block; background: #eef3ef; color: #3c5b4c;
+  border: 1px solid #d5e2da; border-radius: 12px; font-size: 12px; padding: 2px 10px;
+}
+.ck-quiz-q { font-weight: 600; margin: 10px 0 12px; }
+.ck-quiz-opts { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.ck-opt {
+  border: 1px solid #e3ece6; border-radius: 8px; padding: 8px 12px;
+  background: #fafcfa; color: #44554c;
+}
+.ck-opt.on {
+  background: #e8f4ec; border-color: #2f7d5c; color: #1c5d43; font-weight: 600;
+}
+.ck-quiz-ans { margin-top: 12px; color: #1c5d43; font-weight: 600; }
+.ck-quiz-exp { margin-top: 8px; border-top: 1px dashed #dfe9e2; padding-top: 8px; }
+.ck-quiz-exp summary { cursor: pointer; color: #2f7d5c; font-weight: 600; }
+.ck-quiz-exp p { margin-top: 6px; color: #51635a; }
+.ck-quiz-tip {
+  margin-top: 8px; background: #fdf6ec; border-left: 3px solid #b9770e;
+  border-radius: 6px; padding: 8px 12px;
+}
+.ck-count { color: #6a7a71; margin: 6px 0 14px; }
+.ck-cards { display: flex; flex-direction: column; gap: 14px; }
+.ck-noissue {
+  background: #fff; border: 1px dashed #c8d8cf; border-radius: 10px;
+  padding: 24px; text-align: center; color: #6a7a71;
+}
+
+.ck-card {
+  background: #fff; border: 1px solid #dfe9e2; border-left-width: 5px;
+  border-radius: 10px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(28,93,67,.05);
+}
+.ck-card.ck-sev-error   { border-left-color: #c0392b; }
+.ck-card.ck-sev-warning { border-left-color: #b9770e; }
+.ck-card.ck-sev-info    { border-left-color: #2f7d9c; }
+.ck-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.ck-issue { font-weight: 600; flex: 1 1 100%; margin-top: 6px; }
+.ck-badge {
+  font-size: 12px; padding: 2px 10px; border-radius: 12px; color: #fff;
+}
+.ck-badge-sev { background: #c0392b; }
+.ck-card.ck-sev-warning .ck-badge-sev { background: #b9770e; }
+.ck-card.ck-sev-info .ck-badge-sev { background: #2f7d9c; }
+.ck-badge-cat { background: #eef3ef; color: #3c5b4c; border: 1px solid #d5e2da; }
+.ck-fix, .ck-sources { margin-top: 10px; }
+.ck-fix h4, .ck-sources h4 { font-size: 14px; color: #1c5d43; margin-bottom: 3px; }
+.ck-fix p { background: #f3f8f5; border-radius: 8px; padding: 10px 12px; }
+.ck-sources ul { list-style: none; display: flex; flex-wrap: wrap; gap: 14px; padding: 6px 0; }
+.ck-sources a { color: #1c5d43; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 页脚 ---------- */
+.ck-footer {
+  background: #e9f0ec; border-top: 1px solid #d5e2da;
+  padding: 20px 24px; text-align: center; font-size: 13px; color: #5a6c62;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.ck-disclaimer { color: #8a5a2b; }
+
+@media (max-width: 600px) {
+  .ck-hero h1 { font-size: 22px; }
+  .ck-btn { flex: 1; }
+}
