@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>跨境公共卫生科普 · 两亚之窗</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+:root{--bamboo:#5b8a3e;--bamboo-deep:#3f6a31;--bamboo-bright:#7da652;--ink:#4a4f3f;--amber:#b97b32;--red:#c84a3a;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0;}
+html{background:#f7f2e4;}
+body{min-height:100vh;font-family:'Microsoft YaHei','PingFang SC','Segoe UI',system-ui,sans-serif;
+  color:var(--ink);overflow-x:hidden;
+  background:
+    radial-gradient(ellipse 120% 55% at 50% -8%,rgba(142,182,106,.24),transparent 60%),
+    radial-gradient(ellipse 85% 45% at 88% 108%,rgba(185,150,90,.18),transparent 60%),
+    #f7f2e4;
+  animation:pageIn .6s cubic-bezier(.22,1,.36,1) both;}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+button{font-family:inherit;cursor:pointer;}
+a{color:var(--bamboo-deep);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(1.4px 1.4px at 42px 60px,rgba(91,138,62,.42) 40%,transparent 41%),
+    radial-gradient(1.1px 1.1px at 180px 130px,rgba(185,150,90,.38) 40%,transparent 41%),
+    radial-gradient(1.3px 1.3px at 260px 70px,rgba(91,138,62,.3) 40%,transparent 41%),
+    radial-gradient(.9px .9px at 340px 190px,rgba(185,150,90,.3) 40%,transparent 41%);
+  background-size:420px 300px;}
+.gridbg{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:linear-gradient(rgba(91,138,62,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(91,138,62,.06) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(80% 62% at 50% 40%,#000 28%,transparent 100%);
+  mask-image:radial-gradient(80% 62% at 50% 40%,#000 28%,transparent 100%);}
+.glowbg{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 62% 40% at 50% 30%,rgba(142,182,106,.14),transparent 70%);}
+
+/* ===== 强制合规横幅（评审硬指标：每页顶栏红色横幅） ===== */
+.compliance{position:fixed;left:0;right:0;top:0;z-index:80;display:flex;align-items:center;justify-content:center;gap:9px;
+  min-height:38px;padding:6px 14px;text-align:center;
+  background:linear-gradient(90deg,#6d0f1e,#a51e2f 50%,#6d0f1e);
+  border-bottom:1px solid rgba(255,180,170,.35);
+  box-shadow:0 4px 18px rgba(0,0,0,.45),0 0 24px rgba(230,60,60,.18);}
+.compliance .warn{flex:none;width:15px;height:15px;border-radius:50%;background:#ffd8cc;color:#8f1424;
+  display:grid;place-items:center;font-size:10px;font-weight:700;}
+.compliance span.txt{font-size:12.5px;letter-spacing:1.6px;color:#fff;font-weight:600;}
+
+/* ===== 顶栏 ===== */
+.topbar{position:fixed;left:0;right:0;top:38px;z-index:70;display:flex;align-items:center;gap:14px;
+  padding:11px 22px;background:linear-gradient(rgba(247,242,228,.94),rgba(247,242,228,0));}
+.logo{display:flex;align-items:center;gap:9px;cursor:pointer;text-decoration:none;flex:none;
+  padding:8px 15px;border-radius:999px;color:#3a5c2a;font-size:13.5px;letter-spacing:3px;font-weight:600;
+  background:linear-gradient(160deg,rgba(255,252,240,.9),rgba(232,222,196,.7));
+  border:1px solid rgba(91,138,62,.35);transition:border-color .25s,box-shadow .25s,color .25s;}
+.logo b{width:8px;height:8px;transform:rotate(45deg);background:var(--bamboo);flex:none;
+  box-shadow:0 0 12px rgba(91,138,62,.8);}
+.logo:hover{border-color:rgba(63,106,49,.7);color:#2c471f;box-shadow:0 0 22px rgba(91,138,62,.3);text-decoration:none;}
+.ptitle h1{font-size:16px;letter-spacing:4px;color:#3a5c2a;white-space:nowrap;}
+.ptitle em{display:block;font-style:normal;font-size:9px;letter-spacing:3px;color:rgba(90,110,70,.5);margin-top:2px;}
+.langwrap{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.lchip{padding:6px 11px;border-radius:999px;font-size:11.5px;letter-spacing:1px;color:#4a5c38;
+  background:rgba(255,252,240,.75);border:1px solid rgba(91,138,62,.3);transition:all .22s;}
+.lchip:hover{border-color:rgba(63,106,49,.6);color:#2c471f;}
+.lchip.on{color:#fff;font-weight:600;background:linear-gradient(160deg,#7da652,#3f6a31);
+  border-color:transparent;box-shadow:0 0 16px rgba(91,138,62,.35);}
+
+main{position:relative;z-index:5;max-width:1240px;margin:0 auto;padding:150px 24px 40px;}
+
+.glass{position:relative;border-radius:18px;
+  background:linear-gradient(158deg,rgba(255,252,240,.82),rgba(240,232,210,.68));
+  border:1px solid rgba(91,138,62,.32);
+  backdrop-filter:blur(16px) saturate(130%);-webkit-backdrop-filter:blur(16px) saturate(130%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 24px 60px rgba(120,95,45,.18);}
+
+/* ===== Hero ===== */
+.hero{margin-bottom:22px;text-align:center;}
+.hero h2{font-size:26px;letter-spacing:4px;color:#35532a;}
+.hero .sub{margin-top:10px;font-size:13px;letter-spacing:1.5px;line-height:1.9;color:#5c6148;max-width:860px;margin-left:auto;margin-right:auto;}
+.hero .mininote{margin-top:12px;display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:999px;
+  font-size:11px;letter-spacing:1.5px;color:#8a5f24;background:rgba(185,123,50,.12);border:1px solid rgba(185,123,50,.45);}
+
+/* ===== 地图 ===== */
+.mapsec{padding:22px;margin-bottom:24px;}
+.sechead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px;}
+.sechead h3{font-size:19px;letter-spacing:3px;color:#35532a;}
+.sechead p{font-size:11.5px;letter-spacing:1.5px;color:rgba(90,110,70,.55);}
+.mapwrap{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start;margin-top:12px;}
+.mapbox{position:relative;border:1px solid rgba(91,138,62,.25);border-radius:14px;overflow:hidden;}
+#leafletMap{height:540px;background:#17251a;z-index:1;}
+#leafletMap .leaflet-control-zoom a{background:rgba(255,252,240,.92);color:#3f6a31;border-color:rgba(91,138,62,.4);}
+#leafletMap .leaflet-control-zoom a:hover{background:#fff;color:#2c471f;}
+#leafletMap .leaflet-control-attribution{background:rgba(255,252,240,.82);color:rgba(90,110,70,.7);font-size:9.5px;}
+#leafletMap .leaflet-control-attribution a{color:#3f6a31;}
+.hmtip{background:rgba(35,45,30,.94);color:#f2efe0;border:1px solid rgba(132,179,94,.5);
+  box-shadow:0 4px 14px rgba(0,0,0,.4);font-family:inherit;font-size:12px;letter-spacing:1px;border-radius:8px;}
+.hmtip::before{border-top-color:rgba(35,45,30,.94);}
+.mapfall{position:absolute;inset:0;z-index:3;display:grid;place-items:center;text-align:center;padding:20px;
+  font-size:13px;letter-spacing:1.5px;color:#e9e5d2;background:rgba(23,37,26,.92);}
+.mapfall.on{display:grid;}
+.mapfall.off{display:none;}
+.rlab{font-size:12px;fill:#f2efe0;text-anchor:middle;pointer-events:none;font-weight:600;letter-spacing:1px;}
+.rlab small{font-size:9px;fill:rgba(240,238,220,.6);}
+.mlegend{position:absolute;left:12px;bottom:12px;display:flex;gap:14px;align-items:center;
+  padding:7px 13px;border-radius:999px;background:rgba(35,45,30,.78);border:1px solid rgba(132,179,94,.4);}
+.mlegend i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:-1px;}
+.mlegend span{font-size:10.5px;letter-spacing:1px;color:rgba(240,238,220,.9);}
+.minfo{display:flex;flex-direction:column;}
+.minfo .mcard{padding:16px;border-radius:12px;background:rgba(255,252,240,.75);border:1px solid rgba(91,138,62,.25);
+  min-height:238px;transition:border-color .25s;}
+.minfo .mcard.hl{border-color:rgba(63,106,49,.65);box-shadow:0 0 26px rgba(91,138,62,.25);}
+.mcard h4{font-size:16px;letter-spacing:2px;color:#35532a;}
+.mcard .mtag{margin-top:6px;display:inline-block;font-size:10.5px;letter-spacing:1px;padding:3px 10px;border-radius:999px;
+  color:#fff;font-weight:600;background:linear-gradient(160deg,#7da652,#3f6a31);}
+.mcard p{margin-top:10px;font-size:12.5px;line-height:1.85;letter-spacing:.8px;color:#57584a;}
+.mcard .mhint{margin-top:12px;font-size:12px;line-height:1.8;color:#8a5f24;background:rgba(185,123,50,.1);
+  border-left:3px solid rgba(185,123,50,.7);padding:8px 12px;border-radius:6px;}
+.mcard .ph{margin-top:8px;font-size:11.5px;color:rgba(90,110,70,.55);}
+.mapnote{margin-top:10px;font-size:10.5px;letter-spacing:1.2px;color:rgba(90,110,70,.5);}
+
+/* ===== 疾病 Tab ===== */
+.disease{padding:22px;margin-bottom:24px;}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px;}
+.dtab{padding:10px 22px;border-radius:999px;font-size:13.5px;letter-spacing:2px;color:#4a5c38;
+  background:rgba(255,252,240,.75);border:1px solid rgba(91,138,62,.3);transition:all .25s;}
+.dtab:hover{border-color:rgba(63,106,49,.6);color:#2c471f;}
+.dtab.on{color:#fff;font-weight:600;background:linear-gradient(160deg,#7da652,#3f6a31);
+  border-color:transparent;box-shadow:0 0 18px rgba(91,138,62,.35);}
+.dtab small{font-size:9.5px;opacity:.75;letter-spacing:1px;margin-left:4px;}
+.tabnote{margin-top:10px;font-size:11px;letter-spacing:1.2px;color:rgba(185,123,50,.95);}
+
+/* ===== 6 步模板 ===== */
+.steps{margin-top:18px;display:flex;flex-direction:column;gap:16px;}
+.step{position:relative;border-radius:14px;padding:18px 20px 20px;
+  background:rgba(255,252,240,.68);border:1px solid rgba(91,138,62,.22);transition:border-color .25s;}
+.step:hover{border-color:rgba(63,106,49,.55);}
+.step .snum{position:absolute;left:-10px;top:16px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  font-size:13px;font-weight:700;color:#fff;background:linear-gradient(160deg,#7da652,#3f6a31);
+  box-shadow:0 0 16px rgba(91,138,62,.4);}
+.step h3{font-size:16.5px;letter-spacing:2px;color:#35532a;padding-left:26px;}
+.step .sbody{margin-top:12px;font-size:13px;line-height:2;letter-spacing:.7px;color:#57584a;}
+.step .sbody b{color:#3f6a31;}
+.step .sbody .em{color:#c8503f;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px;}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;
+  background:rgba(255,252,240,.8);border:1px solid rgba(91,138,62,.2);}
+.ck .ic{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--bamboo-deep);
+  background:rgba(91,138,62,.12);border:1px solid rgba(91,138,62,.32);}
+.ck h4{font-size:13.5px;letter-spacing:1px;color:#35532a;}
+.ck p{margin-top:4px;font-size:11.5px;line-height:1.7;color:#6a6c56;}
+
+/* 生活史 */
+.life{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:center;}
+.life svg{width:100%;height:auto;}
+.lstg{cursor:pointer;}
+.lstg .ring{transition:fill .2s,stroke .2s,filter .2s;}
+.lstg:hover .ring{filter:brightness(1.2);}
+.lstg.on .ring{stroke:var(--bamboo);stroke-width:2.4;filter:drop-shadow(0 0 8px rgba(91,138,62,.7));}
+.lstg .lname{pointer-events:none;text-anchor:middle;}
+.linfo{padding:14px 16px;border-radius:12px;background:rgba(255,252,240,.8);border:1px solid rgba(91,138,62,.22);min-height:200px;}
+.linfo h5{font-size:14.5px;letter-spacing:1.5px;color:#35532a;}
+.linfo p{margin-top:8px;font-size:12.5px;line-height:1.9;color:#57584a;}
+.linfo .lvs{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;}
+.linfo .lvs i{font-style:normal;font-size:10.5px;letter-spacing:1px;padding:3px 10px;border-radius:999px;
+  color:#fff;font-weight:600;background:linear-gradient(160deg,#7da652,#3f6a31);}
+
+/* 时间轴 */
+.timeline{margin-top:6px;}
+.tline{display:flex;gap:8px;flex-wrap:wrap;}
+.tchip{flex:1;min-width:104px;text-align:left;padding:11px 13px;border-radius:10px;font-size:12px;letter-spacing:1px;
+  color:#4a5c38;background:rgba(255,252,240,.8);border:1px solid rgba(91,138,62,.22);transition:all .22s;line-height:1.6;}
+.tchip:hover{border-color:rgba(63,106,49,.55);}
+.tchip.on{border-color:var(--bamboo);box-shadow:0 0 18px rgba(91,138,62,.3);background:rgba(226,236,210,.9);}
+.tchip.warn{border-color:rgba(200,74,58,.6);}
+.tchip.warn.on{box-shadow:0 0 18px rgba(200,74,58,.3);}
+.tchip .td{display:block;font-size:10px;color:rgba(90,110,70,.6);margin-bottom:3px;letter-spacing:1.5px;}
+.tchip .tt{display:block;font-weight:600;color:#35532a;}
+.tchip.warn .tt{color:#c8503f;}
+.tinfo{margin-top:12px;padding:13px 16px;border-radius:10px;font-size:12.5px;line-height:1.9;letter-spacing:.6px;
+  color:#4f5a3f;background:rgba(255,252,240,.8);border-left:3px solid var(--bamboo);}
+.tinfo.warnbox{border-left-color:var(--red);color:#a84537;}
+.tnote{margin-top:12px;padding:12px 15px;border-radius:10px;font-size:12px;line-height:1.9;letter-spacing:.6px;
+  color:#8a5f24;background:rgba(185,123,50,.1);border:1px solid rgba(185,123,50,.35);}
+.tnote b{color:#7a5220;}
+
+/* 就医方向 */
+.treat{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.treat .doc{display:flex;gap:12px;align-items:flex-start;padding:14px 15px;border-radius:12px;
+  background:rgba(255,252,240,.8);border:1px solid rgba(91,138,62,.2);}
+.treat .doc .ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--bamboo-deep);
+  background:rgba(91,138,62,.12);border:1px solid rgba(91,138,62,.32);}
+.treat h4{font-size:13.5px;letter-spacing:1px;color:#35532a;}
+.treat p{margin-top:5px;font-size:12px;line-height:1.8;color:#6a6c56;}
+.emerg{padding:14px 16px;border-radius:12px;font-size:12.5px;line-height:1.9;letter-spacing:.6px;color:#a84537;
+  background:rgba(200,74,58,.1);border:1px solid rgba(200,74,58,.5);}
+.emerg b{color:#c8503f;}
+
+/* 来源 */
+.srcs{display:flex;flex-wrap:wrap;gap:10px;}
+.src{padding:9px 15px;border-radius:999px;font-size:11.5px;letter-spacing:1px;color:#3f6a31;
+  background:rgba(255,252,240,.8);border:1px solid rgba(91,138,62,.28);transition:all .22s;}
+.src:hover{border-color:rgba(63,106,49,.6);color:#2c471f;box-shadow:0 0 14px rgba(91,138,62,.2);text-decoration:none;}
+
+/* 粪-口传播链 */
+.chain{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.chain .clink{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;border-radius:10px;
+  background:rgba(255,252,240,.8);border:1px solid rgba(91,138,62,.2);}
+.chain .cno{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  font-size:12px;font-weight:700;color:#fff;background:linear-gradient(160deg,#7da652,#3f6a31);}
+.chain b{font-size:13px;color:#35532a;letter-spacing:1px;}
+.chain p{font-size:12px;line-height:1.7;color:#6a6c56;}
+
+/* 通用预防清单 */
+.prevlist{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px;}
+.pv{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;
+  background:rgba(255,252,240,.8);border:1px solid rgba(91,138,62,.2);}
+.pv .ic{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--bamboo-deep);
+  background:rgba(91,138,62,.12);border:1px solid rgba(91,138,62,.32);}
+.pv h4{font-size:14px;letter-spacing:1px;color:#35532a;}
+.pv p{margin-top:5px;font-size:12px;line-height:1.8;color:#6a6c56;}
+
+/* 误解澄清 */
+.myths{display:flex;flex-direction:column;gap:10px;margin-top:4px;}
+.myth{border-radius:12px;background:rgba(255,252,240,.78);border:1px solid rgba(91,138,62,.2);overflow:hidden;}
+.myth .mq{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:13px 16px;font-size:13.5px;
+  letter-spacing:1px;color:#35532a;background:transparent;border:none;}
+.myth .mi{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px;
+  font-weight:700;color:#a84537;background:rgba(200,74,58,.14);border:1px solid rgba(200,74,58,.45);}
+.myth .arrow{margin-left:auto;flex:none;transition:transform .25s;color:var(--bamboo-deep);}
+.myth.open .arrow{transform:rotate(180deg);}
+.myth .ma{padding:0 16px 14px 50px;font-size:12.5px;line-height:1.9;letter-spacing:.6px;color:#57584a;display:none;}
+.myth.open .ma{display:block;}
+.myth .ma b{color:#3f6a31;}
+
+/* ===== 命运共同体叙事 ===== */
+.story{padding:26px;margin-bottom:24px;}
+.story .scorners{position:absolute;inset:0;pointer-events:none;}
+.story h3{font-size:20px;letter-spacing:3px;color:#35532a;}
+.story .sline{width:56px;height:2px;margin:12px 0 14px;background:linear-gradient(90deg,var(--bamboo),transparent);border-radius:2px;}
+.story .sp p{font-size:13px;line-height:2.05;letter-spacing:.8px;color:#57584a;margin-top:10px;}
+.story .sp p b{color:#3f6a31;}
+.story .sp ul{margin:12px 0 0 20px;font-size:12.5px;line-height:2.1;color:#5c6148;}
+.story .sp ul b{color:#3f6a31;}
+
+footer{position:relative;z-index:5;max-width:1240px;margin:0 auto;padding:10px 24px 46px;text-align:center;}
+footer p{font-size:11px;letter-spacing:1.5px;line-height:2.2;color:rgba(90,110,70,.6);}
+footer .footbtn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:10px 22px;border-radius:999px;
+  font-size:12.5px;letter-spacing:2px;font-weight:600;color:#fff;background:linear-gradient(160deg,#7da652,#3f6a31);
+  box-shadow:0 6px 20px rgba(63,106,49,.35);transition:filter .25s,transform .2s;}
+footer .footbtn:hover{filter:brightness(1.1);text-decoration:none;}
+footer .footbtn:active{transform:scale(.97);}
+
+/* ===== 微交互 ===== */
+/* 滚动入场（仅在 JS 启用时隐藏；:not(.in) 确保优先级低于 .rv.in 的显示规则） */
+html.js .rv:not(.in){opacity:0;transform:translateY(20px);}
+.rv{transition:opacity .65s cubic-bezier(.22,1,.36,1),transform .65s cubic-bezier(.22,1,.36,1);will-change:opacity,transform;}
+.rv.in{opacity:1;transform:none;}
+.rv.d1{transition-delay:.06s}.rv.d2{transition-delay:.12s}.rv.d3{transition-delay:.18s}
+.rv.d4{transition-delay:.24s}.rv.d5{transition-delay:.30s}.rv.d6{transition-delay:.36s}
+
+/* 统一微抬起 + 按压反馈 */
+.ck,.doc,.pv,.src,.clink,.tchip,.dtab,.lchip,.myth .mq{
+  transition-property:transform,border-color,color,box-shadow,background-color,opacity,fill;
+  transition-duration:.28s;transition-timing-function:cubic-bezier(.22,1,.36,1);}
+.ck:hover,.doc:hover,.pv:hover,.src:hover,.clink:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(120,95,45,.14);}
+.tchip:hover,.dtab:hover,.lchip:hover,.myth .mq:hover{transform:translateY(-2px);}
+.tchip:active,.dtab:active,.src:active,.lchip:active,.myth .mq:active{transform:scale(.95);}
+
+/* 步骤编号入场（每次渲染重播） */
+.step .snum{animation:snumpop .5s cubic-bezier(.22,1,.36,1) both;}
+.step:nth-child(1) .snum{animation-delay:.03s}
+.step:nth-child(2) .snum{animation-delay:.08s}
+.step:nth-child(3) .snum{animation-delay:.13s}
+.step:nth-child(4) .snum{animation-delay:.18s}
+.step:nth-child(5) .snum{animation-delay:.23s}
+.step:nth-child(6) .snum{animation-delay:.28s}
+@keyframes snumpop{from{transform:scale(.5) rotate(-8deg);opacity:0}60%{transform:scale(1.08) rotate(1deg)}to{transform:scale(1) rotate(0);opacity:1}}
+
+/* 疾病 Tab 内容淡入 */
+#stepsBody.fadein{animation:sfade .45s cubic-bezier(.22,1,.36,1) both;}
+@keyframes sfade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* 时间轴详情弹入 */
+.tinfo.pop{animation:spop .32s cubic-bezier(.22,1,.36,1) both;}
+@keyframes spop{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+
+/* 地图热点呼吸脉冲 */
+.hot{animation:hpulse 2.6s ease-in-out infinite;}
+@keyframes hpulse{0%,100%{opacity:.5}50%{opacity:1}}
+
+/* 误解澄清平滑展开 */
+.myth .ma{display:block;padding:0 16px 0 50px;max-height:0;opacity:0;overflow:hidden;
+  transition:max-height .5s cubic-bezier(.22,1,.36,1),opacity .42s ease,padding .42s ease;}
+.myth.open .ma{padding:0 16px 14px 50px;max-height:400px;opacity:1;}
+
+/* 返回顶部按钮 */
+.totop{position:fixed;right:22px;bottom:26px;z-index:90;width:46px;height:46px;border-radius:50%;
+  display:grid;place-items:center;font-size:19px;color:#fff;border:none;
+  background:linear-gradient(160deg,#7da652,#3f6a31);
+  box-shadow:0 8px 22px rgba(63,106,49,.4);cursor:pointer;
+  opacity:0;transform:translateY(14px);pointer-events:none;
+  transition:opacity .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1),filter .2s;}
+.totop.show{opacity:1;transform:none;pointer-events:auto;}
+.totop:hover{filter:brightness(1.1);}
+.totop:active{transform:scale(.92);}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important;}
+}
+
+@media (max-width:860px){
+  .mapwrap{grid-template-columns:1fr;}
+  #leafletMap{height:400px;}
+  .grid2,.treat,.prevlist{grid-template-columns:1fr;}
+  .life{grid-template-columns:1fr;}
+  .ptitle h1{font-size:14px;letter-spacing:2px;}
+  .topbar{padding:9px 12px;}
+  .lchip{padding:5px 9px;font-size:10.5px;}
+  main{padding:148px 14px 30px;}
+  .hero h2{font-size:21px;}
+}
+</style>
+</head>
+<body>
+<div class="stars"></div><div class="gridbg"></div><div class="glowbg"></div>
+
+<!-- 强制合规横幅 -->
+<div class="compliance" id="complianceBar">
+  <span class="warn">!</span><span class="txt" id="cbText">本内容仅供科普，不构成医疗建议；出现高热 / 出血 / 昏迷请立即就医</span>
+</div>
+
+<!-- 顶栏 -->
+<header class="topbar">
+  <a class="logo" href="index.html"><b></b>两亚之窗</a>
+  <div class="ptitle"><h1 id="navTitle">跨境公共卫生科普</h1><em id="navSub">COMMUNITY HEALTH · LANCANG-MEKONG</em></div>
+  <div class="langwrap" id="langWrap">
+    <button class="lchip on" data-lang="zh">中文</button>
+    <button class="lchip" data-lang="en">EN</button>
+    <button class="lchip" data-lang="lo">ລາວ</button>
+    <button class="lchip" data-lang="th">ไทย</button>
+    <button class="lchip" data-lang="my">မြန်မာ</button>
+    <button class="lchip" data-lang="vi">Tiếng Việt</button>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero rv">
+    <h2 id="heroTitle">六病并防 · 云南 · 南亚 · 东南亚</h2>
+    <p class="sub" id="heroSub">登革热、疟疾、基孔肯雅热靠蚊子传，霍乱、伤寒靠“病从口入”，乙脑靠疫苗和防蚊。<br/>科学认识 · 主动防护 · 及时就医 —— 无论身在何地，这都是一条共同的生命防线。</p>
+    <div class="mininote" id="mtNote"></div>
+  </section>
+
+  <!-- 可点击地图 -->
+  <section class="mapsec glass rv">
+    <div class="sechead"><h3 id="mapTitle">跨境健康地图</h3><p id="mapSub">CLICKABLE HEALTH MAP</p></div>
+    <div class="mapwrap">
+      <div class="mapbox">
+        <div id="leafletMap"></div>
+        <div class="mapfall on" id="mapFallback">地图加载中 · 首次加载需要联网获取地图底图…</div>
+        <div class="mlegend" id="mlegend"></div>
+      </div>
+      <div class="minfo">
+        <div class="mcard" id="mCard">
+          <h4 id="mCardTitle">点击地图上的国家 / 地区</h4>
+          <span class="mtag" id="mCardTag">交互地图</span>
+          <p id="mCardBody">查看该地区登革热、疟疾等蚊媒疾病的流行特点与出行提醒。示意地图，非比例尺。</p>
+          <div class="mhint" id="mCardHint">跨境出行前，建议查询目的地疾控机构最新疫情提示。</div>
+          <p class="ph" id="mCardPh"></p>
+        </div>
+      </div>
+    </div>
+    <p class="mapnote" id="mapNote">* 底图为真实地理底图（Esri World Dark Gray / © OpenStreetMap）；云南以示意多边形标注。流行程度为科普级估计，以各国疾控与 WHO 最新通报为准。</p>
+  </section>
+
+  <!-- 疾病主屏 -->
+  <section class="disease glass rv">
+    <div class="sechead"><h3 id="dsecTitle">疾病百科 · 统一六步模板</h3><p id="dsecSub">IDENTIFY · TRANSMIT · SYMPTOM · PREVENT · TREAT · SOURCE</p></div>
+    <div class="tabs" id="dTabs">
+      <button class="dtab on" data-d="dengue">登革热</button>
+      <button class="dtab" data-d="malaria">疟疾</button>
+      <button class="dtab" data-d="chik">基孔肯雅热</button>
+      <button class="dtab" data-d="cholera">霍乱</button>
+      <button class="dtab" data-d="typhoid">伤寒</button>
+      <button class="dtab" data-d="je">乙脑</button>
+    </div>
+    <p class="tabnote" id="dTabNote"></p>
+    <div class="steps" id="stepsBody"></div>
+  </section>
+
+  <!-- 通用预防清单 -->
+  <section class="disease glass rv" id="prevSec">
+    <div class="sechead"><h3 id="prevTitle">通用预防清单 · 出发前过一遍</h3><p id="prevSub">GENERAL PREVENTION CHECKLIST</p></div>
+    <div class="prevlist" id="prevBody"></div>
+  </section>
+
+  <!-- 常见误解澄清 -->
+  <section class="story glass rv" id="mythSec">
+    <div class="scorners"></div>
+    <h3 id="mythTitle">常见误解澄清 · 这些说法靠谱吗？</h3>
+    <div class="sline"></div>
+    <div class="myths" id="mythBody"></div>
+  </section>
+
+  <!-- 命运共同体叙事 -->
+  <section class="story glass rv">
+    <div class="scorners"></div>
+    <h3 id="storyTitle">澜湄同源 · 健康同行 —— 我们的共同防线</h3>
+    <div class="sline"></div>
+    <div class="sp" id="storyBody"></div>
+  </section>
+</main>
+
+<footer>
+  <p id="footNote"></p>
+  <a class="footbtn" href="index.html" id="backHome">返回「两亚之窗」首页</a>
+</footer>
+
+<button class="totop" id="totop" aria-label="返回顶部">↑</button>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script>
+/* ================= 数据层 ================= */
+var LANG = 'zh';
+var ACTIVE_D = 'dengue';
+var REGION_ON = 'cn';
+
+var SRC = {
+  whoDen: { label: 'WHO 登革热 Fact Sheet', url: 'https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue' },
+  whoMal: { label: 'WHO 疟疾指南', url: 'https://www.who.int/news-room/fact-sheets/detail/malaria' },
+  whoChik: { label: 'WHO 基孔肯雅热 Fact Sheet', url: 'https://www.who.int/news-room/fact-sheets/detail/chikungunya' },
+  whoChol: { label: 'WHO 霍乱 Fact Sheet', url: 'https://www.who.int/news-room/fact-sheets/detail/cholera' },
+  whoTyphoid: { label: 'WHO 伤寒 Fact Sheet', url: 'https://www.who.int/news-room/fact-sheets/detail/typhoid' },
+  whoJE: { label: 'WHO 日本脑炎 Fact Sheet', url: 'https://www.who.int/news-room/fact-sheets/detail/japanese-encephalitis' },
+  tencent: { label: '腾讯医典', url: 'https://med.qq.com/' },
+  cdc: { label: '中国疾病预防控制中心', url: 'https://www.chinacdc.cn/' },
+  lm: { label: '澜湄合作公共卫生中心 (LMCPH)', url: 'https://www.lmcph.org/' },
+  gms: { label: '大湄公河次区域消除疟疾倡议 (GMS E2E)', url: 'https://www.who.int/westernpacific/about/how-we-work/programmes/eliminating-malaria' }
+};
+
+var STAGES = {
+  egg: { zh: '卵 · Eggs', en: 'Eggs' },
+  larva: { zh: '幼虫 · Larvae', en: 'Larvae' },
+  pupa: { zh: '蛹 · Pupae', en: 'Pupae' },
+  adult: { zh: '成蚊 · Adult', en: 'Adult' }
+};
+
+/* 中文（默认） */
+var L_zh = {
+  cb: '本内容仅供科普，不构成医疗建议；出现高热 / 出血 / 昏迷请立即就医',
+  mtNote: '',
+  dTabNote: '',
+  mapTitle: '跨境健康地图', mapSub: 'CLICKABLE HEALTH MAP',
+  mCardTitle: '点击地图上的国家 / 地区', mCardTag: '交互地图',
+  mCardBody: '查看该地区登革热、疟疾等蚊媒疾病的流行特点与出行提醒。示意地图，非比例尺。',
+  mCardHint: '跨境出行前，建议查询目的地疾控机构最新疫情提示。',
+  lgHi: '蚊媒疾病高发', lgMid: '边境关注',
+  dsecTitle: '疾病百科 · 统一六步模板', dsecSub: 'IDENTIFY · TRANSMIT · SYMPTOM · PREVENT · TREAT · SOURCE',
+  tabs: { dengue: '登革热', malaria: '疟疾', chik: '基孔肯雅热', cholera: '霍乱', typhoid: '伤寒', je: '乙脑' },
+  tabTag: { dengue: '主屏', malaria: '主屏', chik: '主屏', cholera: '新增', typhoid: '新增', je: '新增' },
+  stepsTitle: ['① 这是什么', '② 怎么传的', '③ 症状时间轴', '④ 怎么防', '⑤ 怎么治', '⑥ 权威来源'],
+  stepHint: {
+    what: '病原体 · 媒介', spread: '蚊媒生活史', timeline: '发烧第几天 → 警示征',
+    prevent: '防蚊 5 招', treat: '只写就医方向 · 不开药', src: 'WHO · CDC · LMCPH'
+  },
+  dengue: {
+    what: {
+      pathogen: '登革病毒（DENV 1–4 型，黄病毒科），感染后对同型有持久免疫，交叉感染可增加重症风险。',
+      vector: '埃及伊蚊（城市家居、白天叮咬）、白纹伊蚊（半家居），孳生于清水容器。',
+      note: '病毒不直接人传人，唯一的传播途径是伊蚊叮咬。我国广东、云南、浙江等南方省份，夏秋雨季也可能出现本地暴发。'
+    },
+    spread: {
+      text: '雌蚊吸血 → 病毒在蚊体内复制约 8–12 天 → 再次叮咬传播。伊蚊喜清水中孳生：水缸、花盆托盘、废弃轮胎、瓶罐积水都是产卵点。',
+      stages: [
+        { key: 'egg',   zh: '卵：雌蚊在静止清水容器内壁产卵，可耐干燥数月，遇水孵化。' },
+        { key: 'larva', zh: '幼虫：在水中上下扭动取食，约 5–10 天历经 4 龄蜕皮。' },
+        { key: 'pupa',  zh: '蛹：逗号状，不进食，约 2 天羽化为成蚊。' },
+        { key: 'adult', zh: '成蚊：白昼活动（清晨、黄昏为高峰），雌蚊吸血产卵，寿命数周。' }
+      ],
+      compare: '伊蚊（登革热/基孔肯雅热）近人居、孳生清水容器；按蚊（疟疾）喜自然水体、多夜间叮咬 —— 防蚊策略因此不同。'
+    },
+    timeline: [
+      { d: '第 1 天', t: '突发高热 39–40℃', x: '剧烈头痛、眼眶后疼痛、畏光；面颈胸部潮红（“三红”）' },
+      { d: '第 2 天', t: '肌肉关节剧痛', x: '“断骨热”之名的由来；恶心、乏力' },
+      { d: '第 3 天', t: '皮疹出现', x: '躯干四肢斑丘疹；食欲明显下降' },
+      { d: '第 4 天', t: '发热持续', x: '部分出现牙龈、鼻黏膜轻度出血' },
+      { d: '第 5 天', t: '⚠️ 退热期拐点', x: '体温下降但症状反加重 = 危险信号', warn: true },
+      { d: '第 6 天', t: '⚠️ 警示征', x: '剧烈腹痛、持续呕吐、出血、嗜睡烦躁', warn: true },
+      { d: '第 7 天', t: '⚠️ 立即就医', x: '任一警示征出现即就医；重症可致休克', warn: true }
+    ],
+    tnote: '重症登革热常在退热期（约第 3–7 天）发生，并非高热期。退热后反而更需警惕。<b>警示征：剧烈腹痛 · 持续呕吐 · 黏膜出血 · 嗜睡烦躁 · 尿量减少 · 血浆渗漏（胸腔/腹腔积液）</b>。',
+    prevent: [
+      { ic: 'drop',  t: '清理积水', d: '每周翻盆倒罐，清除花盆托盘、废弃轮胎、瓶罐等清水积水。' },
+      { ic: 'net',   t: '使用蚊帐', d: '尤其按蚊夜间叮咬；旅行住宿建议使用经杀虫剂处理的长效蚊帐。' },
+      { ic: 'spray', t: '驱蚊剂', d: '外出使用含避蚊胺(DEET)等有效成分的驱蚊剂，按说明补涂。' },
+      { ic: 'shirt', t: '长袖衣裤', d: '减少皮肤暴露，浅色衣物更易发现蚊虫。' },
+      { ic: 'house', t: '住宿防护', d: '选择有纱窗纱门或空调的房间，睡前检查室内蚊虫。' }
+    ],
+    treat: [
+      { ic: 'plus', t: '及时就医', d: '发热伴近期蚊虫叮咬或旅行史，应主动告知医生，及早排查。' },
+      { ic: 'rest', t: '休息与补液', d: '居家应充分休息、按医嘱补液；脱水是常见诱因之一。' },
+      { ic: 'pill', t: '用药需遵医嘱', d: '退热首选对乙酰氨基酚；避免自行服用阿司匹林、布洛芬等（可能加重出血）。' }
+    ],
+    emerg: '出现警示征（剧烈腹痛、持续呕吐、出血、嗜睡、少尿）请<b>立即就医</b>；不要等待发热自行退去。',
+    sources: [SRC.whoDen, SRC.cdc, SRC.lm]
+  },
+  malaria: {
+    what: {
+      pathogen: '疟原虫（恶性疟原虫风险最高；间日疟、卵形疟、三日疟、诺氏疟）。我国 2021 年已获 WHO 消除疟疾认证，本地传播断绝，但跨境输入风险持续存在。',
+      vector: '按蚊（Anopheles，雌蚊），喜自然水体，多为夜间叮咬。',
+      note: '大湄公河次区域是抗药性疟疾的重点防控区；恶性疟进展极快，从确诊到危及生命可能只有 24–48 小时。'
+    },
+    spread: {
+      text: '雌按蚊夜间吸血传播；疟原虫先在肝细胞内发育（潜伏约 7–30 天），随后侵入红细胞周期性繁殖，导致阵发性寒战高热。',
+      stages: [
+        { key: 'egg',   zh: '按蚊卵：单粒散布于自然水面（稻田、池塘、溪流），非清水容器。' },
+        { key: 'larva', zh: '幼虫：水平贴浮于水面呼吸，约 7–14 天完成发育。' },
+        { key: 'pupa',  zh: '蛹：水中发育 1–2 天后羽化。' },
+        { key: 'adult', zh: '成蚊：日落后至夜间活动，雌蚊叮人吸血后寻找静水产卵。' }
+      ],
+      compare: '按蚊与伊蚊生活史阶段相同，但孳生环境与叮咬时间不同：按蚊多在野外水体、夜间叮咬 —— 蚊帐与纱窗是最有效的个人防护。'
+    },
+    timeline: [
+      { d: '潜伏期', t: '约 7–30 天', x: '恶性疟约 7–14 天；期间可能无任何症状' },
+      { d: '寒战期', t: '突发恶寒战栗', x: '全身发抖、盖被仍觉冷，约持续 10–15 分钟' },
+      { d: '高热期', t: '体温骤升 40℃+', x: '面红、剧烈头痛、恶心呕吐，持续 2–6 小时' },
+      { d: '大汗期', t: '大汗后体温骤降', x: '大量出汗、乏力虚脱，随后体温回落' },
+      { d: '循环发作', t: '周期性复发', x: '间日疟约 48 小时一次；恶性疟热型不规律' },
+      { d: '重症警示', t: '⚠️ 立即就医', x: '意识障碍/昏迷（脑型疟）、重度贫血、呼吸困难、尿色深如酱油', warn: true },
+      { d: '回国发热', t: '⚠️ 必查疟疾', x: '从流行区回国后发热，务必排查疟疾并告知旅行史', warn: true }
+    ],
+    tnote: '恶性疟可迅速发展为重症（脑型疟、严重贫血、肾衰竭），从确诊到危及生命可能只有 24–48 小时。<b>流行区回国后出现发热，第一时间就医并主动说明旅行史</b>，是预防重症的最关键一步。',
+    prevent: [
+      { ic: 'net',   t: '长效蚊帐', d: '药物浸泡处理的长效蚊帐（ITN）是夜间防按蚊最有效手段。' },
+      { ic: 'spray', t: '室内滞留喷洒', d: '疫区开展室内滞留喷洒（IRS），居民应配合并保持墙面涂层完好。' },
+      { ic: 'drop',  t: '治理孳生地', d: '稻田、水沟等按蚊孳生地采取环境治理与生物防制。' },
+      { ic: 'shirt', t: '夜间防护', d: '傍晚后穿长袖长裤、使用驱蚊剂，减少夜间暴露。' },
+      { ic: 'house', t: '住宿选择', d: '住有纱窗、空调的房间；有风险地区按医嘱预防性服药（遵医嘱）。' }
+    ],
+    treat: [
+      { ic: 'plus', t: '立即就医', d: '疟疾是急症，早诊断早治疗可完全治愈；拖延有生命危险。' },
+      { ic: 'test', t: '尽快检测', d: '发热患者可做快速诊断检测（RDT）或血涂片镜检，几分钟出结果。' },
+      { ic: 'pill', t: '规范用药', d: '抗疟药（如青蒿素联合疗法 ACT）须由医生开具并完成全程疗程，防止耐药。' }
+    ],
+    emerg: '出现意识改变、呼吸困难、重度贫血、酱油色尿（黑尿热）等重症表现，请<b>立即送医</b>。',
+    sources: [SRC.whoMal, SRC.gms, SRC.cdc]
+  },
+  chik: {
+    what: {
+      pathogen: '基孔肯雅病毒（CHIKV，披膜病毒科甲病毒属），与登革热同为伊蚊传播的“姊妹病”。',
+      vector: '埃及伊蚊、白纹伊蚊 —— 与登革热传播媒介相同，防护措施完全通用。',
+      note: '名字源自斯瓦希里语，意为“弯腰行走”，形容剧烈关节痛的典型表现；我国云南、广东近年也有本地病例报告。'
+    },
+    spread: {
+      text: '传播方式与登革热几乎一致：伊蚊吸血传播，潜伏约 2–6 天。同一地区常与登革热同时流行，需靠实验室检测鉴别。',
+      stages: [
+        { key: 'egg',   zh: '伊蚊卵：清水容器内壁产卵，耐旱性强，雨季迅速孵化。' },
+        { key: 'larva', zh: '幼虫：清水容器中孳生，5–10 天羽化前持续取食。' },
+        { key: 'pupa',  zh: '蛹：不进食，2 天左右羽化。' },
+        { key: 'adult', zh: '成蚊：白昼叮咬；与登革热共用同一媒介，防蚊即可同防两病。' }
+      ],
+      compare: '与登革热同为伊蚊传播，预防措施完全一致；临床以剧烈关节痛为特征，与登革热易混淆，确诊依赖血液检测。'
+    },
+    timeline: [
+      { d: '潜伏期', t: '约 2–6 天', x: '被伊蚊叮咬后潜伏，随后急骤起病' },
+      { d: '第 1 天', t: '突发高热 + 关节剧痛', x: '手足腕踝等多关节疼痛，常对称、活动受限' },
+      { d: '第 2–3 天', t: '皮疹出现', x: '躯干四肢红斑丘疹；头痛、乏力明显' },
+      { d: '第 4–7 天', t: '高热渐退', x: '发热多在 1 周内缓解，但关节痛可迁延' },
+      { d: '迁延期', t: '关节痛持续', x: '部分患者关节痛可持续数周至数月，影响活动' },
+      { d: '重症警示', t: '⚠️ 立即就医', x: '高热持续不退、意识改变、出血倾向、严重乏力', warn: true },
+      { d: '鉴别提示', t: '⚠️ 就医检测', x: '与登革热症状重叠，须血液检测鉴别后对症处理', warn: true }
+    ],
+    tnote: '绝大多数患者 1–2 周内康复，预后好于登革热；但老年人与基础疾病患者的关节痛可能长期迁延。<b>高热持续不退或出现意识改变请立即就医</b>。',
+    prevent: [
+      { ic: 'drop',  t: '清理积水', d: '与登革热同源防制：清除室内外一切清水容器积水。' },
+      { ic: 'spray', t: '驱蚊剂', d: '外出使用驱蚊剂；伊蚊白昼活动，白天也需防护。' },
+      { ic: 'shirt', t: '长袖衣裤', d: '白天户外活动穿浅色长袖长裤。' },
+      { ic: 'net',   t: '蚊帐纱窗', d: '午睡与休息时使用蚊帐；安装纱窗纱门。' },
+      { ic: 'house', t: '住宿与社区治理', d: '配合社区翻盆倒罐与卫生清理，从源头减少蚊虫密度。' }
+    ],
+    treat: [
+      { ic: 'plus', t: '及时就医', d: '发热伴关节痛应就医，明确诊断并排除登革热等重症可能。' },
+      { ic: 'rest', t: '休息补液', d: '急性期充分休息、补液；关节痛在医生指导下对症处理。' },
+      { ic: 'pill', t: '避免自行用药', d: '勿自行服用阿司匹林等；疑似登革热时尤其避免抗凝类止痛药。' }
+    ],
+    emerg: '高热持续不退、意识改变、出血或剧烈关节痛影响进食，请<b>立即就医</b>。',
+    sources: [SRC.whoChik, SRC.cdc]
+  },
+  cholera: {
+    what: {
+      pathogen: '霍乱弧菌（O1、O139 血清群），在小肠大量繁殖并释放霍乱毒素，让肠道细胞疯狂“排水”，造成剧烈腹泻。',
+      vector: '不经蚊虫传播 —— 主要经被患者粪便污染的水和食物入口，生食受污染水域的海鲜也是常见途径。',
+      note: '不会空气传播；一只没洗的手、一杯生水、一碟生海鲜，就是典型的传播链。'
+    },
+    spread: {
+      mode: 'fecaloral',
+      text: '霍乱是典型的“病从口入”：患者的粪便污染水源或食物，健康人喝下去就被感染，腹泻又继续污染环境，如此循环。贫困、战乱、供水卫生差的地区容易暴发。',
+      chain: [
+        { t: '污染源', d: '患者粪便进入水源、井水，或污染食物、海鲜' },
+        { t: '入口', d: '喝生水、吃生冷海鲜或不洁食物' },
+        { t: '小肠产毒', d: '弧菌在小肠繁殖，毒素让肠细胞大量分泌水分' },
+        { t: '剧烈腹泻', d: '先泻后吐，大便呈“淘米水样”，一天十几次到几十次' },
+        { t: '再污染', d: '粪便再次污染水源食物形成循环；洗手与卫生是关键断点' }
+      ],
+      compare: '阻断链条的关键是“管住嘴、勤洗手、管好排泄物”——把污染环节切断，霍乱就传不起来。'
+    },
+    timeline: [
+      { d: '潜伏期', t: '数小时~5 天', x: '多为 2~3 天；此期间可无任何症状' },
+      { d: '起病', t: '突然腹泻', x: '先泻后吐，一般不伴腹痛、多数无发热' },
+      { d: '典型期', t: '“淘米水样”便', x: '腹泻量巨大，一天可达十数次至数十次' },
+      { d: '脱水期', t: '⚠️ 严重脱水', x: '眼窝凹陷、皮肤干皱失去弹性、声音嘶哑、尿少', warn: true },
+      { d: '虚脱期', t: '⚠️ 循环衰竭', x: '心跳加快、血压下降、神志淡漠 —— 数小时可致命', warn: true },
+      { d: '抢救', t: '⚠️ 立即就医', x: '补液是救命根本：轻中度口服补液盐，重度静脉快速补液', warn: true },
+      { d: '恢复', t: '及时治疗', x: '规范补液后治愈率很高；未经治疗的重症病死率可超 50%' }
+    ],
+    tnote: '霍乱的关键不是“止泻药”，而是<b>补液</b>——脱水才是致死主因。重症从脱水到循环衰竭可能只有几个小时，见到“淘米水样”腹泻务必尽快就医。',
+    prevent: [
+      { ic: 'drop',  t: '只喝开水/瓶装水', d: '不喝生水，刷牙也用可靠水源；冰块同样要用水源制作的。' },
+      { ic: 'shirt', t: '吃熟食热食', d: '食物彻底煮熟、现做现吃；不吃生冷海鲜与路边生食摊。' },
+      { ic: 'test',  t: '勤洗手', d: '饭前便后、处理食物前用肥皂+流动水洗手。' },
+      { ic: 'plus',  t: '疫区可接种疫苗', d: '前往疫区前可咨询接种霍乱疫苗，接种后仍须注意饮食卫生。' }
+    ],
+    treat: [
+      { ic: 'plus', t: '立即就医', d: '剧烈腹泻+脱水表现，立即送医，不要在家硬扛。' },
+      { ic: 'rest', t: '补液是根本', d: '轻中度脱水口服补液盐（ORS）；重度脱水由医院静脉补液。' },
+      { ic: 'pill', t: '遵医嘱用药', d: '抗生素（如多西环素等）可缩短病程、减少排菌，须由医生处方。' }
+    ],
+    emerg: '腹泻伴眼窝凹陷、皮肤干皱、尿量极少或血压下降，请<b>立即就医</b>；重症数小时内可因脱水休克危及生命。',
+    sources: [SRC.whoChol, SRC.tencent, SRC.cdc]
+  },
+  typhoid: {
+    what: {
+      pathogen: '伤寒沙门氏菌（Salmonella Typhi），进入肠道后侵入淋巴与血液引起全身感染，是南亚负担最重的传染病之一。',
+      vector: '粪-口途径：被病人或带菌者粪便污染的水和食物是主要入口，苍蝇也能机械携带。',
+      note: '起病慢、初期容易被当成普通感冒，这是伤寒最“骗人”的地方——在流行区发热超过一周务必排查。'
+    },
+    spread: {
+      mode: 'fecaloral',
+      text: '伤寒不靠蚊子，靠“脏手脏水”：带菌者粪便污染水源 → 别人喝了被污染的水 → 细菌从肠道进入血液 → 发热出疹 → 粪便继续排菌。污染的水源可引起暴发流行，夏秋季多见。',
+      chain: [
+        { t: '污染', d: '患者/带菌者粪便污染水源或食物（污水、河沟、露天井）' },
+        { t: '入口', d: '喝生水、生吃未洗净蔬菜水果、吃苍蝇叮过的食物' },
+        { t: '入血', d: '细菌穿过肠壁进入血液，引发全身感染' },
+        { t: '发热出疹', d: '5~7 天发热阶梯上升，第 2~3 周持续高热、可出玫瑰疹' },
+        { t: '排菌循环', d: '粪便持续排菌；切断水源污染与个人卫生是关键' }
+      ],
+      compare: '和霍乱一样要防“病从口入”；不同点是伤寒起病慢、发热久、极易误诊，流行区持续发热一周以上必须排查。'
+    },
+    timeline: [
+      { d: '第 1 周', t: '发热阶梯上升', x: '起病缓慢，5~7 日升至 39.5℃+，乏力、食欲不振' },
+      { d: '第 2~3 周', t: '持续高热', x: '39~41℃ 持续 2 周以上；表情淡漠（“伤寒面容”）、相对缓脉' },
+      { d: '第 2~3 周', t: '玫瑰疹', x: '约半数患者胸腹背出现淡红色小斑丘疹' },
+      { d: '第 3~4 周', t: '⚠️ 危险期', x: '肠出血、肠穿孔最易发生（便血、剧烈腹痛）', warn: true },
+      { d: '第 4~5 周', t: '逐渐恢复', x: '体温渐降、症状消失；未及时治疗病程可迁延数月' },
+      { d: '警示', t: '⚠️ 立即就医', x: '高热不退伴便血、剧烈腹痛、神志改变', warn: true },
+      { d: '复发', t: '注意复发', x: '少数恢复期仍排菌或复发；须按医嘱完成疗程并复查' }
+    ],
+    tnote: '伤寒最凶险的不是发烧，而是<b>第 3~4 周的肠出血、肠穿孔</b>。退热不等于痊愈，恢复期仍需注意饮食、避免剧烈活动；隔离与洗手能阻断传播。',
+    prevent: [
+      { ic: 'drop',  t: '喝干净水', d: '只喝瓶装或煮沸的水，刷牙同理；不吃生冷冰饮。' },
+      { ic: 'test',  t: '水果削皮', d: '生吃水果洗净削皮，蔬菜尽量做熟。' },
+      { ic: 'shirt', t: '不吃生食', d: '避免未煮熟的食物、路边摊与凉拌菜。' },
+      { ic: 'plus',  t: '疫苗（保护力有限）', d: '可接种伤寒疫苗，但仍须注意饮食卫生，疫苗不是万能盾。' }
+    ],
+    treat: [
+      { ic: 'plus', t: '及时就医', d: '流行区发热持续不退，尽早就医并主动说明旅行史。' },
+      { ic: 'test', t: '规范抗菌治疗', d: '喹诺酮类、头孢曲松等须遵医嘱全程用药；南亚地区耐药菌株较多。' },
+      { ic: 'rest', t: '隔离与护理', d: '按医嘱隔离，高热以物理降温为主，注意补充水分营养。' }
+    ],
+    emerg: '高热伴<b>便血、剧烈腹痛（警惕肠穿孔）、神志改变</b>，请立即就医，不要自行吃止痛药掩盖症状。',
+    sources: [SRC.whoTyphoid, SRC.tencent, SRC.cdc]
+  },
+  je: {
+    what: {
+      pathogen: '流行性乙型脑炎病毒（日本脑炎病毒，黄病毒科）。病毒在“蚊—猪—蚊”之间循环，猪是重要的扩增宿主。',
+      vector: '三带喙库蚊：孳生于稻田、水沟等水体，黄昏至夜间活动；猪圈、稻田附近的农村风险最高。',
+      note: '大多数感染者症状轻微或无症状（显性/隐性约 1:300~2000），但一旦发展成脑炎，病死率可达 30%，且易留后遗症。'
+    },
+    spread: {
+      text: '库蚊叮咬带毒猪（或鸟）后，再叮人传播；稻田、猪圈附近蚊虫密度高，是“蚊—猪—蚊”循环的现场。我国已把乙脑疫苗纳入儿童免疫规划，疫苗是最有效的预防。',
+      stages: [
+        { key: 'egg',   zh: '库蚊卵：成块浮于稻田、水沟等水面，7~10 天孵出。' },
+        { key: 'larva', zh: '幼虫：多孳生于富含有机物的水体（稻田、水沟），约 1~2 周羽化。' },
+        { key: 'pupa',  zh: '蛹：水中发育 1~2 天后羽化。' },
+        { key: 'adult', zh: '成蚊：黄昏后活动高峰，吸猪血或人血；雌蚊在稻田等静水产卵。' }
+      ],
+      compare: '与伊蚊不同，库蚊偏爱稻田、水沟等含有机物水体，且黄昏夜间叮咬——农村防蚊＋疫苗，是防乙脑的两板斧。'
+    },
+    timeline: [
+      { d: '潜伏期', t: '约 4~14 天', x: '被带毒库蚊叮咬后潜伏，随后发病' },
+      { d: '初期 1~2 天', t: '发热头痛', x: '37~38℃，部分骤升至 39~40℃；头痛、恶心呕吐、嗜睡' },
+      { d: '极期 2~5 天', t: '⚠️ 高热抽搐', x: '持续高热 40℃+、意识障碍、抽搐、瘫痪，重者呼吸衰竭', warn: true },
+      { d: '恢复期', t: '症状渐退', x: '体温下降、神志逐步恢复，重症者恢复缓慢' },
+      { d: '后遗症', t: '⚠️ 永久损害', x: '重者可遗留失语、肢体瘫痪、痴呆、癫痫', warn: true },
+      { d: '警示', t: '⚠️ 立即就医', x: '高热伴抽搐、意识不清、脖子僵硬，立即送医', warn: true },
+      { d: '预后', t: '重者致死', x: '病死率可达 30%，20%~50% 存活者留有永久后遗症' }
+    ],
+    tnote: '乙脑没有特效抗病毒药，<b>疫苗＋防蚊</b>才是真正的“解药”。儿童、老人、稻田猪圈附近的居民是重点人群；流行区婴幼儿务必完成乙脑疫苗接种。',
+    prevent: [
+      { ic: 'plus',  t: '接种疫苗', d: '乙脑疫苗是最有效手段；我国已纳入儿童免疫规划，成人赴疫区也可接种。' },
+      { ic: 'spray', t: '防蚊灭蚊', d: '黄昏外出涂驱蚊剂、穿长袖；住宿用蚊帐与纱窗。' },
+      { ic: 'drop',  t: '治理孳生地', d: '稻田、水沟、猪圈附近加强灭蚊与环境卫生。' },
+      { ic: 'house', t: '远离猪圈稻田', d: '农村住宿尽量远离猪舍、稻田等蚊虫高密度场所。' }
+    ],
+    treat: [
+      { ic: 'plus', t: '立即送医', d: '疑似脑炎（高热+抽搐+意识障碍）必须住院治疗。' },
+      { ic: 'test', t: '住院支持治疗', d: '降温、降颅压、控制抽搐、维持呼吸循环。' },
+      { ic: 'rest', t: '康复训练', d: '恢复期行理疗、语言与肢体功能康复，后遗症需长期护理。' }
+    ],
+    emerg: '高热伴<b>抽搐、意识不清、脖子发硬</b>请立即送医；重症乙脑可致呼吸衰竭，抢救争分夺秒。',
+    sources: [SRC.whoJE, SRC.tencent, SRC.cdc]
+  },
+  story: [
+    '澜沧江—湄公河一江连六国，伊蚊与按蚊从不认识国界：<b>今天在云南边境的积水，明天可能就是湄公河下游的传播链</b>。蚊媒疾病从来不是某个国家自己的事。',
+    '正因如此，澜湄合作公共卫生中心（LMCPH）与中国—东盟框架下持续开展跨境联防联控：疫情信息共享、边境地区联合监测、大湄公河次区域消除疟疾倡议（GMS E2E）共同推进。',
+    '对我们每个人而言，参与共同防线其实很简单：',
+    ['清理身边的积水，就是切断一条传播链', '出行前了解目的地疫情，到疫区做好防蚊', '发热及时就医并如实告知旅行史', '分享科学知识，不传谣不信偏方']
+  ],
+  foot: '本页内容仅供科普参考，不构成医疗建议。权威来源：WHO、中国 CDC、澜湄合作公共卫生中心（LMCPH）、腾讯医典等，见各疾病「权威来源」栏。',
+  prevTitle: '通用预防清单 · 出发前过一遍', prevSub: 'GENERAL PREVENTION CHECKLIST',
+  mythTitle: '常见误解澄清 · 这些说法靠谱吗？',
+  prevList: [
+    { ic: 'net', t: '防蚊是第一要务', d: '蚊媒传染病（登革热、疟疾、基孔肯雅热、乙脑）全靠在蚊子身上：穿浅色长袖衣裤、用含 10%~30% 避蚊胺（DEET）的驱蚊剂、睡觉挂蚊帐，清晨黄昏少在树荫草丛逗留。' },
+    { ic: 'drop', t: '管住嘴、喝对水', d: '肠道传染病（霍乱、伤寒）靠“病从口入”：只喝瓶装水或煮沸的水，不吃生冷食物和生海鲜，水果洗净削皮，饭前便后洗手。' },
+    { ic: 'plus', t: '疫苗先行', d: '出发前到当地国际旅行卫生保健中心咨询，按行程接种霍乱、伤寒、乙脑、甲肝等疫苗；留足接种时间，部分疫苗需多次接种。' },
+    { ic: 'rest', t: '归来监测', d: '从流行区返回 2 周内出现发热、皮疹、腹泻、关节痛等症状，及时就医并主动告知旅行史——这一句话常常是正确诊断的关键。' }
+  ],
+  myths: [
+    { q: '“我去过一次东南亚没事，说明我有免疫力。”', a: '恰恰相反：登革热有 4 个血清型，感染过一次后，再感染其他血清型发生重症的风险反而更高。疟疾、伤寒同样不能靠一次感染获得持久保护。' },
+    { q: '“高烧退了就没事了。”', a: '不一定。伤寒退热后肠道溃疡仍未愈合，第 3~4 周仍可能肠出血、肠穿孔；登革热退热后 24~48 小时反而是重症“血浆渗漏”的高危窗口期，退热后更需密切观察。' },
+    { q: '“吃点抗生素预防一下。”', a: '无指征地滥用抗生素既不能预防这些疾病，还会助长耐药。疟疾、伤寒在东南亚和南亚均有不同程度的耐药问题，用药必须遵医嘱、按疗程吃完。' },
+    { q: '“打了疫苗就万事大吉了。”', a: '疫苗能显著降低重症风险，但不是“万能盾”。例如伤寒疫苗保护力有限，仍需注意饮食卫生；乙脑疫苗也应与防蚊措施配合使用。' }
+  ],
+  region: {
+    cn: { t: '云南 · 中国', tag: '边境关注', body: '云南地处登革热与疟疾流行区的北缘，边境口岸与跨境务工人员流动频繁；西双版纳、德宏、临沧等地存在本地传播风险，病例多与缅甸、老挝、越南输入相关。', hint: '跨境归来出现发热，务必告知医生旅行史并排查疟疾与登革热。' },
+    in: { t: '印度', tag: '高发', body: '登革热与疟疾负担全球最大之一；每年雨季（6–11 月）为登革热高峰，疟疾广泛流行于中部与东部各邦。', hint: '雨季赴印旅行，务必全程防蚊，返程发热需及时排查。' },
+    np: { t: '尼泊尔', tag: '关注', body: '南部特莱平原存在疟疾传播，近年城市登革热疫情上升；加德满都等城市登革热病例增多。', hint: '山谷与平原旅行均需防蚊，发热就诊主动告知行程。' },
+    bd: { t: '孟加拉国', tag: '高发', body: '达卡等城市登革热疫情严重，常出现大规模暴发；吉大港山区存在疟疾传播。', hint: '雨季（5–10 月）登革热风险最高，做好防蚊与室内防护。' },
+    lk: { t: '斯里兰卡', tag: '高发', body: '登革热为该国重大公共卫生问题，全年有病例、雨季显著增加；疟疾已消除但登革热持续流行。', hint: '全年防蚊；出现发热、眶后痛、皮疹及时就医排查登革热。' },
+    mm: { t: '缅甸', tag: '高发', body: '疟疾负担居大湄公河次区域前列，边境丛林地带风险高；登革热雨季暴发常见，与云南边境往来密切。', hint: '边境务工/探亲人员防蚊并主动监测，发热必查疟疾与登革热。' },
+    la: { t: '老挝', tag: '高发', body: '登革热为城市主要威胁，雨季暴发频繁；南部省份存在疟疾传播。', hint: '雨季旅行全程防蚊；发热及时就医并主动说明旅行史。' },
+    th: { t: '泰国', tag: '高发', body: '登革热每年全国性流行；泰缅边境丛林与南部深林地区存在疟疾风险（部分区域抗药性关注）。', hint: '热门旅游区登革热风险高，白天也需防蚊；森林地区警惕疟疾。' },
+    vn: { t: '越南', tag: '高发', body: '登革热南方与中部城市常年流行；中部高原地区存在疟疾传播。', hint: '河内、胡志明市等城市登革热风险高，返程发热及时排查。' },
+    kh: { t: '柬埔寨', tag: '高发', body: '登革热与疟疾并存：城市登革热暴发、森林地区疟疾风险高；也是青蒿素耐药性关注地区之一。', hint: '深入丛林前做好防蚊与预防咨询；发热需立即排查疟疾。' },
+    pk: { t: '巴基斯坦', tag: '关注', body: '全球伤寒负担最重的国家之一，南部信德省、俾路支省伤寒与霍乱风险高；登革热在雨季（7–9 月）城市暴发常见。', hint: '注意饮水与食品卫生；发热伴腹泻或持续高热及时就医。' },
+    af: { t: '阿富汗', tag: '关注', body: '疟疾与霍乱均有流行，卫生与供水条件差、医疗可及性低；援助、务工人员须做好防护。', hint: '只喝开水瓶装水、全程防蚊；归来发热务必就医排查。' },
+    bt: { t: '不丹', tag: '关注', body: '南部低海拔地区存在疟疾传播，登革热有零星本地病例；山地旅行以预防蚊虫叮咬为主。', hint: '南部山谷与低地注意防蚊；发热及时就诊并告知行程。' },
+    ph: { t: '菲律宾', tag: '高发', body: '登革热是重大公共卫生负担，雨季（6–10 月）频繁暴发；基孔肯雅热亦流行，马尼拉等大都市风险高。', hint: '雨季旅行全程防蚊；发热出疹及时排查登革热/基孔肯雅热。' },
+    my: { t: '马来西亚', tag: '高发', body: '登革热全年流行、雨季加重；婆罗洲（沙巴）林区存在疟疾风险；吉隆坡等城市病例集中。', hint: '城市防蚊＋丛林地区防疟疾；发热主动告知旅行史。' },
+    id: { t: '印度尼西亚', tag: '高发', body: '登革热负担居东南亚前列，雅加达等地雨季暴发；东部巴布亚、东努沙登加拉疟疾高发；霍乱零星发生。', hint: '岛屿旅行跨度大，按地区分别做防蚊与饮水卫生准备。' }
+  }
+};
+
+/* English */
+var L_en = {
+  cb: 'Science popularization only — not medical advice. Seek immediate medical care for high fever, bleeding, or unconsciousness.',
+  mtNote: '',
+  dTabNote: '',
+  mapTitle: 'Cross-border Health Map', mapSub: 'CLICKABLE HEALTH MAP',
+  mCardTitle: 'Click a country / region on the map', mCardTag: 'Interactive map',
+  mCardBody: 'See the profile of dengue, malaria and other mosquito-borne diseases in each area, with travel reminders. Schematic map — not to scale.',
+  mCardHint: 'Before cross-border travel, check the latest disease notices from the destination public health authority.',
+  lgHi: 'High mosquito-borne risk', lgMid: 'Border watch',
+  dsecTitle: 'Disease Guide · Unified 6-Step Template', dsecSub: 'IDENTIFY · TRANSMIT · SYMPTOM · PREVENT · TREAT · SOURCE',
+  tabs: { dengue: 'Dengue', malaria: 'Malaria', chik: 'Chikungunya', cholera: 'Cholera', typhoid: 'Typhoid', je: 'Jap. Enceph.' },
+  tabTag: { dengue: 'Primary', malaria: 'Primary', chik: 'Primary', cholera: 'New', typhoid: 'New', je: 'New' },
+  stepsTitle: ['① What is it', '② How it spreads', '③ Symptom timeline', '④ Prevention', '⑤ Treatment', '⑥ Sources'],
+  stepHint: {
+    what: 'Pathogen · vector', spread: 'Mosquito life cycle', timeline: 'Fever days → warning signs',
+    prevent: '5 anti-mosquito actions', treat: 'Care direction only — no prescriptions', src: 'WHO · CDC · LMCPH'
+  },
+  dengue: {
+    what: {
+      pathogen: 'Dengue virus (DENV serotypes 1–4, family Flaviviridae). Immunity to one serotype is lifelong, but a later infection by another serotype increases the risk of severe dengue.',
+      vector: 'Aedes aegypti (domestic, day-biting) and Aedes albopictus; breed in clean standing water.',
+      note: 'Not transmitted directly person-to-person — Aedes bites are the only route. Local outbreaks also occur in Guangdong, Yunnan and Zhejiang, China, in the summer–autumn rainy season.'
+    },
+    spread: {
+      text: 'Female mosquito bites → virus multiplies inside the mosquito for ~8–12 days → next bite transmits it. Aedes prefers clean standing water: jars, plant saucers, discarded tires and bottles.',
+      stages: [
+        { key: 'egg',   zh: 'Eggs: laid on the inner wall of still-water containers; can survive months of drought and hatch when flooded.' },
+        { key: 'larva', zh: 'Larvae: wriggle and feed in water, 4 instars over ~5–10 days.' },
+        { key: 'pupa',  zh: 'Pupae: comma-shaped, do not feed; adults emerge in ~2 days.' },
+        { key: 'adult', zh: 'Adults: active by day (peaks at dawn/dusk); females bite and then lay eggs.' }
+      ],
+      compare: 'Aedes (dengue/chikungunya) lives close to people and breeds in clean-water containers; Anopheles (malaria) prefers natural water and bites at night — so prevention differs.'
+    },
+    timeline: [
+      { d: 'Day 1', t: 'Sudden high fever 39–40°C', x: 'Severe headache, pain behind the eyes, photophobia; flushed face, neck, chest' },
+      { d: 'Day 2', t: 'Intense muscle & joint pain', x: 'The origin of “breakbone fever”; nausea, fatigue' },
+      { d: 'Day 3', t: 'Rash appears', x: 'Maculopapular rash on trunk and limbs; poor appetite' },
+      { d: 'Day 4', t: 'Fever persists', x: 'Mild bleeding of gums or nose in some cases' },
+      { d: 'Day 5', t: '⚠️ Fever-drop turning point', x: 'Temperature falls but symptoms worsen = danger signal', warn: true },
+      { d: 'Day 6', t: '⚠️ Warning signs', x: 'Severe abdominal pain, persistent vomiting, bleeding, lethargy', warn: true },
+      { d: 'Day 7', t: '⚠️ Seek care now', x: 'Any warning sign means urgent care; severe dengue can cause shock', warn: true }
+    ],
+    tnote: 'Severe dengue usually develops at defervescence (about days 3–7), not during peak fever — be more alert after the fever breaks. <b>Warning signs: severe abdominal pain · persistent vomiting · mucosal bleeding · lethargy/restlessness · reduced urination · plasma leakage (effusions)</b>.',
+    prevent: [
+      { ic: 'drop',  t: 'Remove standing water', d: 'Tip out and empty containers weekly; clear plant saucers, tires, bottles and jars.' },
+      { ic: 'net',   t: 'Use bed nets', d: 'Long-lasting insecticidal nets are key at night; use them when travelling.' },
+      { ic: 'spray', t: 'Repellent', d: 'Apply repellents with DEET or other effective ingredients outdoors; reapply as directed.' },
+      { ic: 'shirt', t: 'Long sleeves', d: 'Cover skin to reduce exposure; light-coloured clothes reveal mosquitoes.' },
+      { ic: 'house', t: 'Protective lodging', d: 'Choose rooms with screens or air conditioning; check for mosquitoes before sleep.' }
+    ],
+    treat: [
+      { ic: 'plus', t: 'Seek care early', d: 'If you have fever and a history of bites or travel, tell the doctor and get screened early.' },
+      { ic: 'rest', t: 'Rest & fluids', d: 'Rest fully and rehydrate as advised; dehydration worsens the course.' },
+      { ic: 'pill', t: 'Medicines only as directed', d: 'Paracetamol is the first choice for fever; avoid aspirin or ibuprofen yourself (bleeding risk).' }
+    ],
+    emerg: 'With any warning sign (severe abdominal pain, persistent vomiting, bleeding, lethargy, reduced urine) seek care <b>immediately</b> — do not wait for the fever to break.',
+    sources: [SRC.whoDen, SRC.cdc, SRC.lm]
+  },
+  malaria: {
+    what: {
+      pathogen: 'Plasmodium parasites (P. falciparum is the most dangerous; also vivax, ovale, malariae, knowlesi). China was certified malaria-free by WHO in 2021, but imported cases continue across borders.',
+      vector: 'Anopheles mosquitoes (female), breeding in natural water, mostly night-biting.',
+      note: 'The Greater Mekong Subregion is a priority area for drug-resistant malaria; falciparum can turn fatal within 24–48 hours.'
+    },
+    spread: {
+      text: 'Female Anopheles bites at night; parasites first develop in the liver (incubation ~7–30 days), then invade red blood cells and multiply cyclically, causing paroxysmal chills and fever.',
+      stages: [
+        { key: 'egg',   zh: 'Anopheles eggs: laid singly on natural water surfaces (paddies, ponds, streams) — not containers.' },
+        { key: 'larva', zh: 'Larvae: lie flat and breathe at the water surface; ~7–14 days to develop.' },
+        { key: 'pupa',  zh: 'Pupae: 1–2 days in water before emergence.' },
+        { key: 'adult', zh: 'Adults: active after dusk and at night; females bite humans then seek still water to lay eggs.' }
+      ],
+      compare: 'Anopheles shares the same lifecycle stages but differs in habitat (natural water) and biting time (night) — nets and screens are the most effective personal protection.'
+    },
+    timeline: [
+      { d: 'Incubation', t: '~7–30 days', x: 'Falciparum ~7–14 days; no symptoms during this time' },
+      { d: 'Chills', t: 'Sudden shivering', x: 'Whole-body rigors, feeling cold despite blankets, ~10–15 min' },
+      { d: 'Fever', t: 'Temperature spikes 40°C+', x: 'Flushed face, severe headache, nausea and vomiting, 2–6 h' },
+      { d: 'Sweating', t: 'Crisis: drenching sweats', x: 'Profuse sweating, exhaustion, then temperature falls' },
+      { d: 'Cycle', t: 'Periodic relapses', x: 'Vivax ~every 48 h; falciparum shows irregular fever' },
+      { d: 'Severe', t: '⚠️ Seek care now', x: 'Altered consciousness/coma (cerebral), severe anaemia, breathing difficulty, dark urine', warn: true },
+      { d: 'Return fever', t: '⚠️ Always test malaria', x: 'Any fever after returning from endemic areas must rule out malaria', warn: true }
+    ],
+    tnote: 'Falciparum malaria can turn severe in 24–48 hours (cerebral malaria, severe anaemia, kidney failure). <b>Any fever after returning from an endemic area requires urgent care with a clear travel history</b> — the single most important step to avoid severe disease.',
+    prevent: [
+      { ic: 'net',   t: 'Long-lasting nets', d: 'Insecticide-treated nets (ITNs) are the most effective protection against night-biting Anopheles.' },
+      { ic: 'spray', t: 'Indoor residual spraying', d: 'IRS in endemic areas; keep walls intact and cooperate with the programme.' },
+      { ic: 'drop',  t: 'Source reduction', d: 'Environmental management of paddies and ditches that breed Anopheles.' },
+      { ic: 'shirt', t: 'Night protection', d: 'After dusk wear long sleeves and trousers and use repellent.' },
+      { ic: 'house', t: 'Lodging', d: 'Stay in screened/air-conditioned rooms; chemoprophylaxis only as prescribed.' }
+    ],
+    treat: [
+      { ic: 'plus', t: 'Urgent care', d: 'Malaria is an emergency; early diagnosis and treatment cure it completely — delay is life-threatening.' },
+      { ic: 'test', t: 'Test promptly', d: 'RDT or blood smear microscopy gives results within minutes.' },
+      { ic: 'pill', t: 'Full prescribed course', d: 'Antimalarials (e.g. artemisinin-based combination therapy) must be prescribed and completed to prevent resistance.' }
+    ],
+    emerg: 'Altered consciousness, breathing difficulty, severe anaemia or blackwater fever (dark urine) — take the patient to hospital <b>immediately</b>.',
+    sources: [SRC.whoMal, SRC.gms, SRC.cdc]
+  },
+  chik: {
+    what: {
+      pathogen: 'Chikungunya virus (CHIKV, genus Alphavirus, family Togaviridae) — the “sister disease” of dengue, sharing the same mosquito vectors.',
+      vector: 'Aedes aegypti and Aedes albopictus — identical vectors to dengue, so prevention is identical too.',
+      note: 'The name comes from Swahili, meaning “to become contorted”, describing the intense joint pain; local cases have also been reported in Yunnan and Guangdong, China.'
+    },
+    spread: {
+      text: 'Transmission mirrors dengue: Aedes bite, incubation ~2–6 days. It often circulates alongside dengue in the same season; laboratory testing is needed to tell them apart.',
+      stages: [
+        { key: 'egg',   zh: 'Aedes eggs: laid on container walls, drought-resistant, hatching quickly in the rainy season.' },
+        { key: 'larva', zh: 'Larvae: breed in clean-water containers, feeding for 5–10 days before pupation.' },
+        { key: 'pupa',  zh: 'Pupae: non-feeding, emerging in ~2 days.' },
+        { key: 'adult', zh: 'Adults: day-biting; same vector as dengue, so one prevention protects against both.' }
+      ],
+      compare: 'Like dengue it is transmitted by Aedes — prevention is identical. It is distinguished by severe joint pain and confirmed by blood tests.'
+    },
+    timeline: [
+      { d: 'Incubation', t: '~2–6 days', x: 'Follows an Aedes bite, then abrupt onset' },
+      { d: 'Day 1', t: 'High fever + severe joint pain', x: 'Polyarthritis of hands, wrists, ankles; often symmetric, disabling' },
+      { d: 'Day 2–3', t: 'Rash appears', x: 'Maculopapular rash; headache and fatigue' },
+      { d: 'Day 4–7', t: 'Fever settles', x: 'Fever usually resolves within a week; joint pain may persist' },
+      { d: 'Prolonged', t: 'Joint pain continues', x: 'Some patients have joint pain for weeks to months' },
+      { d: 'Severe', t: '⚠️ Seek care now', x: 'Persistent high fever, altered consciousness, bleeding tendency, severe fatigue', warn: true },
+      { d: 'Rule out dengue', t: '⚠️ Get tested', x: 'Symptoms overlap with dengue; lab testing guides correct care', warn: true }
+    ],
+    tnote: 'Most patients recover in 1–2 weeks with a better outlook than dengue; joint pain may linger in the elderly and those with comorbidities. <b>Seek care immediately for persistent high fever or altered consciousness</b>.',
+    prevent: [
+      { ic: 'drop',  t: 'Remove standing water', d: 'Same source control as dengue: clear all clean-water containers indoors and outdoors.' },
+      { ic: 'spray', t: 'Repellent', d: 'Use repellent outdoors; Aedes bites by day, so protect yourself in daylight too.' },
+      { ic: 'shirt', t: 'Long sleeves', d: 'Wear light long sleeves and trousers for daytime outdoor activities.' },
+      { ic: 'net',   t: 'Nets & screens', d: 'Use nets for naps and install window screens.' },
+      { ic: 'house', t: 'Community source control', d: 'Join community campaigns to tip out containers and reduce mosquito density.' }
+    ],
+    treat: [
+      { ic: 'plus', t: 'Seek care', d: 'Fever with joint pain needs evaluation to exclude severe diseases such as dengue.' },
+      { ic: 'rest', t: 'Rest & fluids', d: 'Rest and rehydrate in the acute phase; manage joint pain under medical guidance.' },
+      { ic: 'pill', t: 'Avoid self-medication', d: 'Do not take aspirin on your own; avoid antiplatelet painkillers when dengue is possible.' }
+    ],
+    emerg: 'Persistent high fever, altered consciousness, bleeding, or joint pain preventing eating and drinking — seek care <b>immediately</b>.',
+    sources: [SRC.whoChik, SRC.cdc]
+  },
+  cholera: {
+    what: {
+      pathogen: 'Vibrio cholerae (serogroups O1 and O139). In the small intestine it multiplies and releases cholera toxin, making intestinal cells “pump out” water and causing torrential diarrhoea.',
+      vector: 'No mosquito vector — it enters through water and food contaminated by the faeces of patients; raw seafood from polluted waters is a common route.',
+      note: 'Not airborne. One unwashed hand, one glass of raw water, or a plate of raw seafood is a typical transmission chain.'
+    },
+    spread: {
+      mode: 'fecaloral',
+      text: 'Cholera is a classic “disease of dirty hands and water”: patient faeces contaminate water or food → someone drinks it → becomes ill → diarrhoea contaminates the environment again, and the cycle continues. Outbreaks favour poor sanitation, conflict and unsafe water supply.',
+      chain: [
+        { t: 'Contamination', d: 'Patient faeces enter wells, water sources, food or seafood' },
+        { t: 'Ingestion', d: 'Drinking raw water, eating raw seafood or unclean food' },
+        { t: 'Toxin in the gut', d: 'Vibrios multiply and toxin makes gut cells secrete massive fluid' },
+        { t: 'Rice-water stools', d: 'Vomiting with torrential “rice-water” diarrhoea, many times a day' },
+        { t: 'Re-contamination', d: 'Faeces re-pollute water and food; handwashing and sanitation break the loop' }
+      ],
+      compare: 'Break the chain by “safe food and water, handwashing and safe disposal of faeces” — cut the contamination link and cholera cannot spread.'
+    },
+    timeline: [
+      { d: 'Incubation', t: 'Hours–5 days', x: 'Usually 2–3 days; often no symptoms during this time' },
+      { d: 'Onset', t: 'Sudden diarrhoea', x: 'Diarrhoea then vomiting; usually no cramps, mostly no fever' },
+      { d: 'Typical phase', t: '“Rice-water” stools', x: 'Huge fluid loss, up to dozens of stools a day' },
+      { d: 'Dehydration', t: '⚠️ Severe dehydration', x: 'Sunken eyes, wrinkled skin, hoarse voice, low urine output', warn: true },
+      { d: 'Shock', t: '⚠️ Circulatory collapse', x: 'Rapid pulse, falling blood pressure, apathy — fatal within hours', warn: true },
+      { d: 'Rescue', t: '⚠️ Seek care now', x: 'Rehydration is life-saving: ORS for mild-moderate, IV fluids for severe', warn: true },
+      { d: 'Recovery', t: 'Treated in time', x: 'Recovery is excellent with rehydration; untreated severe cases exceed 50% mortality' }
+    ],
+    tnote: 'The key to cholera is not an “anti-diarrhoea pill” but <b>rehydration</b> — dehydration is what kills. Severe cases can collapse within hours; seek care quickly for rice-water stools.',
+    prevent: [
+      { ic: 'drop',  t: 'Safe drinking water', d: 'Drink only bottled or boiled water; use safe water even for brushing teeth and ice.' },
+      { ic: 'shirt', t: 'Cooked, hot food', d: 'Eat food thoroughly cooked and freshly prepared; avoid raw seafood and street raw stalls.' },
+      { ic: 'test',  t: 'Wash hands', d: 'Soap and running water before meals and after the toilet, and before handling food.' },
+      { ic: 'plus',  t: 'Vaccine in outbreak areas', d: 'Cholera vaccine may be offered before travelling to epidemic areas; still keep food hygiene.' }
+    ],
+    treat: [
+      { ic: 'plus', t: 'Seek care immediately', d: 'Severe diarrhoea with dehydration needs hospital care — do not tough it out at home.' },
+      { ic: 'rest', t: 'Rehydration first', d: 'Oral rehydration salts (ORS) for mild-moderate; IV fluids for severe cases in hospital.' },
+      { ic: 'pill', t: 'Medicines as prescribed', d: 'Antibiotics (e.g. doxycycline) shorten illness and reduce shedding — prescribed by a doctor.' }
+    ],
+    emerg: 'Diarrhoea with sunken eyes, wrinkled skin, very low urine or falling blood pressure — seek care <b>immediately</b>; severe cases can die of dehydration shock within hours.',
+    sources: [SRC.whoChol, SRC.tencent, SRC.cdc]
+  },
+  typhoid: {
+    what: {
+      pathogen: 'Salmonella enterica serovar Typhi. After entering the gut it invades lymphatics and blood causing systemic infection — among the heaviest infectious burdens in South Asia.',
+      vector: 'Faecal-oral: water and food contaminated by the faeces of patients or carriers; flies can carry it mechanically.',
+      note: 'Slow onset and flu-like early phase make typhoid easy to miss — in endemic areas, any fever lasting over a week deserves a typhoid check.'
+    },
+    spread: {
+      mode: 'fecaloral',
+      text: 'No mosquitoes — it travels by “dirty hands and dirty water”: carriers’ faeces contaminate water → someone drinks it → bacteria enter the blood from the gut → fever and rash → faeces keep shedding bacteria. Contaminated water drives outbreaks, especially in summer–autumn.',
+      chain: [
+        { t: 'Contamination', d: 'Faeces of patients/carriers pollute water or food (sewage, streams, open wells)' },
+        { t: 'Ingestion', d: 'Raw water, unwashed vegetables or fruit, fly-touched food' },
+        { t: 'Into the blood', d: 'Bacteria cross the gut wall into the bloodstream, causing systemic infection' },
+        { t: 'Fever & rash', d: 'Stepwise fever over 5–7 days; sustained high fever and rose spots by weeks 2–3' },
+        { t: 'Shedding loop', d: 'Faeces keep shedding; safe water and personal hygiene are the key break points' }
+      ],
+      compare: 'Prevent like cholera — “food and water safety”. The difference: typhoid starts slowly and burns long, and is easily misdiagnosed; persistent fever for a week or more in endemic areas must be investigated.'
+    },
+    timeline: [
+      { d: 'Week 1', t: 'Stepwise fever', x: 'Slow onset; temperature climbs to 39.5°C+ over 5–7 days; fatigue, poor appetite' },
+      { d: 'Weeks 2–3', t: 'Sustained high fever', x: '39–41°C for over 2 weeks; apathetic face, relatively slow pulse' },
+      { d: 'Weeks 2–3', t: 'Rose spots', x: 'Faint pink spots on chest, abdomen and back in about half of patients' },
+      { d: 'Weeks 3–4', t: '⚠️ Danger window', x: 'Intestinal bleeding and perforation most likely (bloody stools, severe pain)', warn: true },
+      { d: 'Weeks 4–5', t: 'Gradual recovery', x: 'Temperature falls, symptoms resolve; untreated cases may drag on for months' },
+      { d: 'Alert', t: '⚠️ Seek care now', x: 'Persistent high fever with bloody stools, severe abdominal pain or confusion', warn: true },
+      { d: 'Relapse', t: 'Watch for recurrence', x: 'Some keep shedding or relapse; finish the full course and follow up' }
+    ],
+    tnote: 'The deadliest part of typhoid is not the fever but <b>intestinal bleeding and perforation in weeks 3–4</b>. Falling fever is not the same as being cured — keep to a gentle diet, avoid strenuous activity, and isolate with good hand hygiene.',
+    prevent: [
+      { ic: 'drop',  t: 'Safe water', d: 'Drink only bottled or boiled water — same for tooth brushing; skip icy drinks.' },
+      { ic: 'test',  t: 'Peel fruit', d: 'Wash and peel raw fruit; cook vegetables when possible.' },
+      { ic: 'shirt', t: 'No raw food', d: 'Avoid undercooked food, street stalls and cold dishes.' },
+      { ic: 'plus',  t: 'Vaccine (limited protection)', d: 'Typhoid vaccine is available but offers limited protection — keep strict food hygiene.' }
+    ],
+    treat: [
+      { ic: 'plus', t: 'Seek care early', d: 'Fever that will not settle in an endemic area needs prompt evaluation with a clear travel history.' },
+      { ic: 'test', t: 'Full antibiotic course', d: 'Fluoroquinolones, ceftriaxone etc. must follow the full prescribed course; resistant strains are common in South Asia.' },
+      { ic: 'rest', t: 'Isolation & care', d: 'Isolate as advised; control fever with physical cooling; maintain fluids and nutrition.' }
+    ],
+    emerg: 'High fever with <b>bloody stools, severe abdominal pain (possible perforation) or confusion</b> — seek care immediately; do not mask symptoms with painkillers.',
+    sources: [SRC.whoTyphoid, SRC.tencent, SRC.cdc]
+  },
+  je: {
+    what: {
+      pathogen: 'Japanese encephalitis virus (family Flaviviridae). The virus circulates in a “mosquito–pig–mosquito” loop, with pigs as the main amplifying hosts.',
+      vector: 'Culex tritaeniorhynchus: breeds in rice paddies and ditches, active from dusk to night; rural areas near pig farms and paddy fields carry the highest risk.',
+      note: 'Most infections are mild or silent (overt-to-inapparent ratio ~1:300–2000), but once encephalitis develops the case fatality can reach 30%, with frequent sequelae.'
+    },
+    spread: {
+      text: 'Culex mosquitoes bite infected pigs (or birds) and then bite humans; rice paddies and pig farms harbour high mosquito densities and host the “mosquito–pig–mosquito” loop. China includes JE vaccine in the childhood immunization programme — the vaccine is the most effective prevention.',
+      stages: [
+        { key: 'egg',   zh: 'Culex eggs: laid in rafts on paddy and ditch surfaces; hatch in 7–10 days.' },
+        { key: 'larva', zh: 'Larvae: breed in organically rich water (paddies, ditches); pupate in about 1–2 weeks.' },
+        { key: 'pupa',  zh: 'Pupae: 1–2 days in water before emergence.' },
+        { key: 'adult', zh: 'Adults: peak activity after dusk; feed on pigs or humans; lay eggs on still water.' }
+      ],
+      compare: 'Unlike Aedes, Culex prefers organically rich water such as paddies and ditches and bites at dusk–night — rural mosquito control plus vaccination are the two pillars against JE.'
+    },
+    timeline: [
+      { d: 'Incubation', t: '~4–14 days', x: 'Follows a bite by an infected Culex mosquito' },
+      { d: 'Days 1–2', t: 'Fever & headache', x: '37–38°C, sometimes spiking to 39–40°C; headache, vomiting, drowsiness' },
+      { d: 'Days 2–5', t: '⚠️ High fever, convulsions', x: 'Sustained fever 40°C+, impaired consciousness, seizures, paralysis; respiratory failure in severe cases', warn: true },
+      { d: 'Recovery', t: 'Gradual improvement', x: 'Fever falls and consciousness returns; slow in severe cases' },
+      { d: 'Sequelae', t: '⚠️ Permanent damage', x: 'Severe cases may keep aphasia, limb paralysis, dementia or epilepsy', warn: true },
+      { d: 'Alert', t: '⚠️ Seek care now', x: 'High fever with seizures, confusion or neck stiffness — hospital immediately', warn: true },
+      { d: 'Outcome', t: 'Can be fatal', x: 'Up to 30% fatality; 20–50% of survivors have permanent neurological sequelae' }
+    ],
+    tnote: 'There is no specific antiviral drug for JE — <b>vaccination plus mosquito protection</b> is the real “cure”. Children, the elderly and people near paddies and pig farms are the priority groups; ensure infants in endemic areas are fully vaccinated.',
+    prevent: [
+      { ic: 'plus',  t: 'Get vaccinated', d: 'The JE vaccine is the most effective measure; part of routine childhood immunization in China, also available to adult travellers.' },
+      { ic: 'spray', t: 'Repellent & nets', d: 'Use repellent and long sleeves at dusk; sleep under nets with screens.' },
+      { ic: 'drop',  t: 'Source control', d: 'Strengthen mosquito control and sanitation around paddies, ditches and pig farms.' },
+      { ic: 'house', t: 'Stay away from pig farms & paddies', d: 'In rural areas, avoid sleeping near pigsties and paddy fields with high mosquito density.' }
+    ],
+    treat: [
+      { ic: 'plus', t: 'Hospitalize now', d: 'Suspected encephalitis (fever + seizures + altered consciousness) requires hospital care.' },
+      { ic: 'test', t: 'Supportive care', d: 'Cooling, intracranial pressure control, seizure control, and respiratory/circulatory support.' },
+      { ic: 'rest', t: 'Rehabilitation', d: 'Physiotherapy, speech and limb rehabilitation in recovery; long-term care for sequelae.' }
+    ],
+    emerg: 'High fever with <b>seizures, confusion or neck stiffness</b> — rush to hospital; severe JE can cause respiratory failure and needs immediate rescue.',
+    sources: [SRC.whoJE, SRC.tencent, SRC.cdc]
+  },
+  story: [
+    'The Lancang-Mekong river links six countries in one watershed — and mosquitoes know no borders: <b>standing water in Yunnan today can seed transmission downstream tomorrow</b>. Vector-borne disease is never one country’s problem alone.',
+    'That is why the Lancang-Mekong Cooperation Public Health Center (LMCPH) and China–ASEAN frameworks drive joint cross-border response: epidemic information sharing, joint border surveillance, and the GMS strategy to Eliminate Malaria by 2030.',
+    'For each of us, joining this shared defence is simple:',
+    ['Remove standing water around you — cut one transmission chain', 'Check destination disease alerts before travelling; protect against mosquitoes', 'Report fever early with an honest travel history', 'Share science, not rumours or folk remedies']
+  ],
+  foot: 'This page is for science popularization only and is not medical advice. Authoritative sources: WHO, China CDC, Lancang-Mekong Cooperation Public Health Center (LMCPH), Tencent Yidian, etc. — see “Sources” under each disease.',
+  prevTitle: 'General Prevention Checklist — Run Through Before Departure', prevSub: 'GENERAL PREVENTION CHECKLIST',
+  mythTitle: 'Common Myths — Are These Claims True?',
+  prevList: [
+    { ic: 'net', t: 'Mosquito protection comes first', d: 'Dengue, malaria, chikungunya and JE all travel by mosquito: light long sleeves, repellent with 10–30% DEET, bed nets at night, and avoid shady grass at dawn and dusk.' },
+    { ic: 'drop', t: 'Watch what you eat and drink', d: 'Cholera and typhoid enter through the mouth: drink only bottled or boiled water, skip raw and cold food and raw seafood, wash and peel fruit, and wash hands before meals and after the toilet.' },
+    { ic: 'plus', t: 'Vaccinate before you go', d: 'Visit an international travel health clinic before departure; consider cholera, typhoid, JE and hepatitis A vaccines based on your itinerary, and allow enough time (some need multiple doses).' },
+    { ic: 'rest', t: 'Monitor after returning', d: 'If fever, rash, diarrhoea or joint pain appears within 2 weeks of return from an endemic area, seek care and tell the doctor your travel history — often the key to a correct diagnosis.' }
+  ],
+  myths: [
+    { q: '“I travelled to Southeast Asia once and was fine, so I am immune.”', a: 'Quite the opposite: dengue has 4 serotypes, and a second infection with a different serotype actually raises the risk of severe disease. Malaria and typhoid also give no lasting protection from one infection.' },
+    { q: '“Once the fever breaks, everything is fine.”', a: 'Not necessarily. In typhoid the intestinal ulcers are still open after the fever falls — bleeding or perforation can still occur in weeks 3–4. In dengue, the 24–48 hours after the fever breaks are precisely the high-risk window for plasma leakage.' },
+    { q: '“I will take some antibiotics to prevent it.”', a: 'Taking antibiotics without indication neither prevents these diseases nor does anything but fuel resistance. Drug resistance is a real problem for malaria and typhoid in Southeast and South Asia — antibiotics must follow a doctor’s prescription and full course.' },
+    { q: '“Once I am vaccinated, I am fully protected.”', a: 'Vaccines sharply cut the risk of severe disease but are not a perfect shield. Typhoid vaccine offers only limited protection — keep strict food hygiene; combine the JE vaccine with mosquito protection.' }
+  ],
+  region: {
+    cn: { t: 'Yunnan · China', tag: 'Border watch', body: 'Yunnan sits on the northern edge of dengue and malaria endemic zones, with heavy border trade and cross-border workers; local transmission risk exists in Xishuangbanna, Dehong, Lincang, with cases linked to Myanmar, Laos and Vietnam.', hint: 'Any fever after returning from cross-border trips: tell the doctor your travel history and rule out malaria and dengue.' },
+    in: { t: 'India', tag: 'High risk', body: 'One of the world’s largest burdens of dengue and malaria; dengue peaks in the rainy season (Jun–Nov), malaria is widespread in central and eastern states.', hint: 'Travelling in the rainy season: full mosquito protection; check for fever on return.' },
+    np: { t: 'Nepal', tag: 'Watch', body: 'Malaria transmission in the southern Terai; urban dengue is rising, including in Kathmandu.', hint: 'Protect against mosquitoes in both valleys and plains; report fever with your itinerary.' },
+    bd: { t: 'Bangladesh', tag: 'High risk', body: 'Severe urban dengue outbreaks, especially in Dhaka; malaria in the Chittagong hill tracts.', hint: 'Highest risk in the monsoon (May–Oct); keep up indoor and personal protection.' },
+    lk: { t: 'Sri Lanka', tag: 'High risk', body: 'Dengue is a major public health problem year-round, peaking in the rainy season; malaria is eliminated but dengue persists.', hint: 'Protect year-round; seek care for fever with retro-orbital pain or rash.' },
+    mm: { t: 'Myanmar', tag: 'High risk', body: 'Among the highest malaria burdens in the GMS, especially forest border areas; seasonal dengue outbreaks; heavy links with Yunnan border trade.', hint: 'Border workers and visitors: protect, monitor, and always test fever for malaria and dengue.' },
+    la: { t: 'Laos', tag: 'High risk', body: 'Dengue is the main urban threat with frequent rainy-season outbreaks; southern provinces carry malaria risk.', hint: 'Full protection in the rainy season; report fever with travel history.' },
+    th: { t: 'Thailand', tag: 'High risk', body: 'Countrywide annual dengue epidemics; forest and deep-south areas carry malaria risk (with resistance concerns on the Myanmar border).', hint: 'Dengue risk in popular tourist zones — protect even by day; be alert for malaria in forest areas.' },
+    vn: { t: 'Vietnam', tag: 'High risk', body: 'Year-round dengue in southern and central cities; malaria transmission in the Central Highlands.', hint: 'High dengue risk in Hanoi and Ho Chi Minh City; test fever after return.' },
+    kh: { t: 'Cambodia', tag: 'High risk', body: 'Both dengue and malaria: urban outbreaks and forest-area malaria; a focus area for artemisinin resistance monitoring.', hint: 'Consult prevention before deep jungle trips; test any fever for malaria immediately.' },
+    pk: { t: 'Pakistan', tag: 'Watch', body: 'Among the world’s heaviest typhoid burdens; typhoid and cholera risk in southern Sindh and Balochistan; urban dengue outbreaks common in the rainy season (Jul–Sep).', hint: 'Keep strict food and water hygiene; seek care for fever with diarrhoea or persistent high fever.' },
+    af: { t: 'Afghanistan', tag: 'Watch', body: 'Malaria and cholera both circulate, with poor sanitation, water supply and healthcare access; aid and labour workers need full protection.', hint: 'Drink only boiled/bottled water and protect against mosquitoes; check any return fever.' },
+    bt: { t: 'Bhutan', tag: 'Watch', body: 'Malaria transmission at lower altitudes in the south; sporadic local dengue. Mountain trekking is mainly about bite prevention.', hint: 'Protect against mosquitoes in southern valleys and lowlands; report fever with your itinerary.' },
+    ph: { t: 'Philippines', tag: 'High risk', body: 'Dengue is a major public health burden with frequent rainy-season (Jun–Oct) outbreaks; chikungunya also circulates; high risk in metro areas such as Manila.', hint: 'Full mosquito protection in the rainy season; check fever with rash for dengue/chikungunya.' },
+    my: { t: 'Malaysia', tag: 'High risk', body: 'Dengue circulates year-round and worsens in the rainy season; malaria risk in Borneo (Sabah) forest areas; cases concentrated in cities like Kuala Lumpur.', hint: 'City mosquito protection plus jungle malaria precautions; report fever with travel history.' },
+    id: { t: 'Indonesia', tag: 'High risk', body: 'Among the highest dengue burdens in Southeast Asia with rainy-season outbreaks around Jakarta; high malaria in eastern Papua and East Nusa Tenggara; sporadic cholera.', hint: 'Island itineraries vary widely — plan mosquito and water hygiene per region.' }
+  }
+};
+
+/* 小语种：登革热一版 + 基础 UI（机翻初稿，待专业校对） */
+function minors() {
+  return {
+    lo: {
+      name: 'ລາວ', cb: 'ເນື້ອໃນນີ້ສະເໜີຄວາມຮູ້ດ້ານສາທາລະນະສຸກເທົ່ານັ້ນ, ບໍ່ແມ່ນຄຳແນະນຳດ້ານການແພດ; ຖ້າມີໄຂ້ສູງ / ເລືອດອອກ / ເສຍສະຕິ ກະລຸນາໄປພົບແພດທັນທີ',
+      mtNote: 'ສະບັບແປເບື້ອງຕົ້ນ — ລໍຖ້າການກວດສອບ', dTabNote: 'ພະຍາດໄຂ້ເລືອດອອກ ມີສະບັບພາສາລາວ; ພະຍາດອື່ນໃຫ້ເບິ່ງສະບັບຈີນ/ອັງກິດ',
+      dsecTitle: 'ພະຍາດໄຂ້ເລືອດອອກ · 6 ຂັ້ນຕອນ', dsecSub: 'IDENTIFY · TRANSMIT · SYMPTOM · PREVENT · TREAT · SOURCE',
+      tabs: { dengue: 'ໄຂ້ເລືອດອອກ', malaria: 'ໄຂ້ຍຸງ (ຈີນ/EN)', chik: 'ໄຂ້ປວດຂໍ່ (ຈີນ/EN)' },
+      tabTag: { dengue: 'ຫຼັກ', malaria: '', chik: '' },
+      stepsTitle: ['① ແມ່ນຫຍັງ', '② ຕິດຕໍ່ແນວໃດ', '③ ເສັ້ນເວລາອາການ', '④ ປ້ອງກັນ', '⑤ ການປິ່ນປົວ', '⑥ ແຫຼ່ງອ້າງອີງ'],
+      stepHint: { what: 'ເຊື້ອ · ພາຫະ', spread: 'ວົງຈອນຊີວິດຍຸງ', timeline: 'ວັນທີ່ມີໄຂ້ → ອາການອັນຕະລາຍ', prevent: '5 ວິທີປ້ອງກັນຍຸງ', treat: 'ໄປພົບແພດເທົ່ານັ້ນ · ບໍ່ສັ່ງຢາ', src: 'WHO · CDC · LMCPH' },
+      dengue: {
+        what: { pathogen: 'ເຊື້ອໄວຣັສໄຂ້ເລືອດອອກ (DENV ຊະນິດ 1–4).', vector: 'ຍຸງລາຍ Aedes aegypti ແລະ Aedes albopictus.', note: 'ຕິດຕໍ່ຜ່ານຍຸງລາຍກັດເທົ່ານັ້ນ, ບໍ່ຕິດຈາກຄົນສູ່ຄົນ.' },
+        spread: { text: 'ຍຸງລາຍກັດຄົນທີ່ຕິດເຊື້ອ → ເຊື້ອເພີ່ມຈຳນວນໃນຍຸງ 8–12 ມື້ → ກັດຄົນອື່ນຕິດຕໍ່. ຍຸງລາຍອອກໄຂ່ໃນນ້ຳຂັງທີ່ສະອາດ.', stages: [
+          { key: 'egg', zh: 'ໄຂ່: ວາງໄຂ່ໃສ່ຝາພາຊະນະທີ່ມີນ້ຳຂັງ.' },
+          { key: 'larva', zh: 'ຕົວອ່ອນ: ອາໄສໃນນ້ຳ, 5–10 ມື້ຈຶ່ງເປັນດັກແດ້.' },
+          { key: 'pupa', zh: 'ດັກແດ້: ບໍ່ກິນອາຫານ, 2 ມື້ແລ້ວອອກເປັນຍຸງ.' },
+          { key: 'adult', zh: 'ຍຸງໂຕແມ່: ກັດກາງເວັນ, ໂດຍສະເພາະເຊົ້າ ແລະ ແລງ.' }
+        ], compare: 'ຍຸງລາຍຢູ່ໃກ້ບ້ານຄົນ, ອອກໄຂ່ໃນນ້ຳຂັງສະອາດ; ຍຸງກະໂປ່ງ (ພະຍາດໄຂ້ຍຸງ) ມັກນ້ຳທຳມະຊາດ ແລະ ກັດກາງຄືນ.' },
+        timeline: [
+          { d: 'ມື້ທີ 1', t: 'ໄຂ້ສູງ 39–40°C', x: 'ເຈັບຫົວຮຸນແຮງ, ເຈັບຫຼັງລູກຕາ' },
+          { d: 'ມື້ທີ 2', t: 'ເຈັບກ້າມເນື້ອ ແລະ ຂໍ້', x: 'ເຈັບກະດູກຮຸນແຮງ, ປວດຮາກ' },
+          { d: 'ມື້ທີ 3', t: 'ຂຶ້ນຜື່ນ', x: 'ຜື່ນຕາມລຳຕົວ ແລະ ແຂນຂາ' },
+          { d: 'ມື້ທີ 4', t: 'ໄຂ້ຍັງສູງ', x: 'ບາງຄົນເລືອດອອກເຫງືອກ ຫຼື ດັງ' },
+          { d: 'ມື້ທີ 5', t: '⚠️ ໄຂ້ລົດ ແຕ່ຮ້າຍແຮງຂຶ້ນ', x: 'ອາການຮ້າຍແຮງຂຶ້ນເຖິງໄຂ້ລົດ = ສັນຍານອັນຕະລາຍ', warn: true },
+          { d: 'ມື້ທີ 6', t: '⚠️ ອາການອັນຕະລາຍ', x: 'ເຈັບທ້ອງຮຸນແຮງ, ຮາກຕິດຕໍ່ກັນ, ເລືອດອອກ', warn: true },
+          { d: 'ມື້ທີ 7', t: '⚠️ ໄປພົບແພດທັນທີ', x: 'ມີອາການອັນຕະລາຍຂໍ້ໃດຂໍ້ໜຶ່ງ ໃຫ້ໄປໂຮງໝໍທັນທີ', warn: true }
+        ],
+        tnote: 'ໄຂ້ເລືອດອອກຮຸນແຮງມັກເກີດໃນໄລຍະໄຂ້ເລີ່ມລົດ (ປະມານມື້ທີ 3–7). <b>ອາການອັນຕະລາຍ: ເຈັບທ້ອງຮຸນແຮງ · ຮາກຕິດຕໍ່ · ເລືອດອອກ · ງ້ວງຊຶມ · ຍ່ຽວໜ້ອຍ</b>.',
+        prevent: [
+          { ic: 'drop', t: 'ກຳຈັດນ້ຳຂັງ', d: 'ຖອກນ້ຳຂັງຕາມພາຊະນະ, ຢາງລົດ, ກະຕຸກທຸກອາທິດ.' },
+          { ic: 'net', t: 'ມຸ້ງ', d: 'ໃຊ້ມຸ້ງໃນເວລານອນ, ໂດຍສະເພາະເດີນທາງ.' },
+          { ic: 'spray', t: 'ຢາກັນຍຸງ', d: 'ໃຊ້ຢາກັນຍຸງທີ່ມີ DEET.' },
+          { ic: 'shirt', t: 'ເສື້ອແຂນຍາວ', d: 'ໃສ່ເສື້ອແຂນຍາວ ແລະ ໂສ້ງຂາຍາວ.' },
+          { ic: 'house', t: 'ບ່ອນພັກ', d: 'ເລືອກຫ້ອງທີ່ມີມ່ານກັນຍຸງ ຫຼື ເຄື່ອງປັບອາກາດ.' }
+        ],
+        treat: [
+          { ic: 'plus', t: 'ໄປພົບແພດໄວ', d: 'ມີໄຂ້ຮ່ວມກັບປະຫວັດຖືກຍຸງກັດ ໃຫ້ແຈ້ງແພດ.' },
+          { ic: 'rest', t: 'ພັກຜ່ອນ ແລະ ດື່ມນ້ຳ', d: 'ພັກຜ່ອນໃຫ້ພຽງພໍ ແລະ ດື່ມນ້ຳຕາມຄຳແນະນຳ.' },
+          { ic: 'pill', t: 'ຢາຕ້ອງປະຕິບັດຕາມແພດ', d: 'ຫ້າມກິນຢາແອັດສະໄພລິນ ຫຼື ໄອບູໂປຣເຟນເອງ.' }
+        ],
+        emerg: 'ມີອາການອັນຕະລາຍ (ເຈັບທ້ອງຮຸນແຮງ, ຮາກ, ເລືອດອອກ, ງ້ວງຊຶມ) ໃຫ້ <b>ໄປໂຮງໝໍທັນທີ</b>.',
+        sources: [SRC.whoDen, SRC.cdc, SRC.lm]
+      }
+    },
+    th: {
+      name: 'ไทย', cb: 'เนื้อหานี้เป็นเพียงความรู้เพื่อประชาสัมพันธ์ ไม่ใช่คำแนะนำทางการแพทย์ หากมีไข้สูง / เลือดออก / หมดสติ ให้รีบพบแพทย์ทันที',
+      mtNote: 'ฉบับแปลเบื้องต้น — รอการตรวจทาน', dTabNote: 'ไข้เลือดออกมีฉบับภาษาไทย; โรคอื่นกรุณาดูฉบับ จีน/อังกฤษ',
+      dsecTitle: 'ไข้เลือดออก · 6 ขั้นตอน', dsecSub: 'IDENTIFY · TRANSMIT · SYMPTOM · PREVENT · TREAT · SOURCE',
+      tabs: { dengue: 'ไข้เลือดออก', malaria: 'ไข้มาลาเรีย (จีน/EN)', chik: 'ไข้ปวดข้อยุงลาย (จีน/EN)' },
+      tabTag: { dengue: 'หลัก', malaria: '', chik: '' },
+      stepsTitle: ['① คืออะไร', '② แพร่กระจายอย่างไร', '③ ไทม์ไลน์อาการ', '④ การป้องกัน', '⑤ การรักษา', '⑥ แหล่งอ้างอิง'],
+      stepHint: { what: 'เชื้อ · พาหะ', spread: 'วงจรชีวิตยุง', timeline: 'วันที่ไข้ → สัญญาณอันตราย', prevent: '5 วิธีป้องกันยุง', treat: 'พบแพทย์เท่านั้น · ไม่จ่ายยา', src: 'WHO · CDC · LMCPH' },
+      dengue: {
+        what: { pathogen: 'ไวรัสเดงกี (DENV สายพันธุ์ 1–4).', vector: 'ยุงลาย Aedes aegypti และ Aedes albopictus.', note: 'ติดต่อผ่านยุงลายกัดเท่านั้น ไม่ติดต่อจากคนสู่คน.' },
+        spread: { text: 'ยุงกัดผู้ติดเชื้อ → เชื้อเพิ่มในยุง 8–12 วัน → กัดผู้อื่นต่อ. ยุงลายวางไข่ในน้ำขังสะอาดตามภาชนะ.', stages: [
+          { key: 'egg', zh: 'ไข่: วางตามขอบภาชนะน้ำขัง ทนแล้งได้หลายเดือน.' },
+          { key: 'larva', zh: 'ลูกน้ำ: อาศัยในน้ำ 5–10 วัน ผ่าน 4 ระยะ.' },
+          { key: 'pupa', zh: 'ตัวโม่ง: ไม่กินอาหาร ราว 2 วันออกเป็นยุง.' },
+          { key: 'adult', zh: 'ยุงตัวเมีย: กัดกลางวัน ช่วงเช้าและเย็น.' }
+        ], compare: 'ยุงลายอยู่ใกล้บ้านคน ออกไข่ในน้ำขังสะอาด; ยุงก้นปล่อง (มาลาเรีย) ชอบแหล่งน้ำธรรมชาติ กัดกลางคืน.' },
+        timeline: [
+          { d: 'วันที่ 1', t: 'ไข้สูงฉับพลัน 39–40°C', x: 'ปวดศีรษะรุนแรง ปวดกระบอกตา' },
+          { d: 'วันที่ 2', t: 'ปวดกล้ามเนื้อและข้อ', x: 'ปวดกระดูกอย่างรุนแรง คลื่นไส้' },
+          { d: 'วันที่ 3', t: 'ผื่นขึ้น', x: 'ผื่นตามลำตัวและแขนขา เบื่ออาหาร' },
+          { d: 'วันที่ 4', t: 'ไข้ยังสูง', x: 'บางรายเลือดออกตามไรฟันหรือจมูก' },
+          { d: 'วันที่ 5', t: '⚠️ ไข้ลดแต่อาการแย่ลง', x: 'ไข้ลดแต่อาการแย่ลง = สัญญาณอันตราย', warn: true },
+          { d: 'วันที่ 6', t: '⚠️ สัญญาณอันตราย', x: 'ปวดท้องรุนแรง อาเจียนต่อเนื่อง เลือดออก ซึม', warn: true },
+          { d: 'วันที่ 7', t: '⚠️ พบแพทย์ทันที', x: 'มีสัญญาณอันตรายข้อใดข้อหนึ่งให้ไปโรงพยาบาลทันที', warn: true }
+        ],
+        tnote: 'ไข้เลือดออกรุนแรงมักเกิดช่วงไข้เริ่มลด (ราววันที่ 3–7) <b>สัญญาณอันตราย: ปวดท้องรุนแรง · อาเจียนต่อเนื่อง · เลือดออก · ซึม · ปัสสาวะน้อย</b>.',
+        prevent: [
+          { ic: 'drop', t: 'กำจัดน้ำขัง', d: 'เทน้ำขังตามภาชนะ ยางรถยนต์ ขวดทุกสัปดาห์.' },
+          { ic: 'net', t: 'มุ้ง', d: 'นอนในมุ้ง โดยเฉพาะเมื่อเดินทาง.' },
+          { ic: 'spray', t: 'ยากันยุง', d: 'ใช้ยากันยุงที่มี DEET.' },
+          { ic: 'shirt', t: 'เสื้อแขนยาว', d: 'สวมเสื้อแขนยาวและกางเกงขายาว.' },
+          { ic: 'house', t: 'ที่พัก', d: 'เลือกห้องมีมุ้งลวดหรือเครื่องปรับอากาศ.' }
+        ],
+        treat: [
+          { ic: 'plus', t: 'พบแพทย์เร็ว', d: 'มีไข้ร่วมกับประวัติถูกยุงกัด ให้แจ้งแพทย์.' },
+          { ic: 'rest', t: 'พักผ่อนและดื่มน้ำ', d: 'พักผ่อนให้เพียงพอ ดื่มน้ำตามคำแนะนำ.' },
+          { ic: 'pill', t: 'ยาต้องตามแพทย์', d: 'ห้ามกินแอสไพรินหรือไอบูโพรเฟนเอง (เสี่ยงเลือดออก).' }
+        ],
+        emerg: 'มีสัญญาณอันตราย (ปวดท้องรุนแรง อาเจียน เลือดออก ซึม ปัสสาวะน้อย) ให้ <b>ไปโรงพยาบาลทันที</b>.',
+        sources: [SRC.whoDen, SRC.cdc, SRC.lm]
+      }
+    },
+    my: {
+      name: 'မြန်မာ', cb: 'ဤအကြောင်းအရာသည် ပညာပေးအတွက်သာ ဖြစ်ပြီး ဆေးဘက်ဆိုင်ရာ အကြံပြုချက် မဟုတ်ပါ။ အဖျားကြီးခြင်း / သွေးထွက်ခြင်း / သတိလစ်ခြင်း ဖြစ်ပါက ချက်ချင်း ဆရာဝန်ထံ ပြသပါ',
+      mtNote: 'ကနဦး ဘာသာပြန် — စိစစ်ရန် ကျန်ရှိ', dTabNote: 'သွေးလွန်တုပ်ကွေး မြန်မာဘာသာရှိ၏; အခြားရောဂါများ တရုတ်/အင်္ဂလိပ် ကြည့်ပါ',
+      dsecTitle: 'သွေးလွန်တုပ်ကွေး · ၆ ဆင့်', dsecSub: 'IDENTIFY · TRANSMIT · SYMPTOM · PREVENT · TREAT · SOURCE',
+      tabs: { dengue: 'သွေးလွန်တုပ်ကွေး', malaria: 'ငှက်ဖျား (တရုတ်/EN)', chik: 'ချီကန်ဂန်းယား (တရုတ်/EN)' },
+      tabTag: { dengue: 'အဓိက', malaria: '', chik: '' },
+      stepsTitle: ['① ဘာလဲ', '② မည်သို့ ကူးစက်သလဲ', '③ ရောဂါလက္ခဏာ အချိန်ဇယား', '④ ကာကွယ်ရေး', '⑤ ကုသမှု', '⑥ ရင်းမြစ်'],
+      stepHint: { what: 'ပိုး · ခြင်', spread: 'ခြင် ဘဝသံသရာ', timeline: 'အဖျား → အန္တရာယ်လက္ခဏာ', prevent: 'ခြင်ကာကွယ်နည်း ၅ ချက်', treat: 'ဆရာဝန်ပြရုံသာ · ဆေးမပေး', src: 'WHO · CDC · LMCPH' },
+      dengue: {
+        what: { pathogen: 'သွေးလွန်တုပ်ကွေး ဗိုင်းရပ်စ် (DENV အမျိုးအစား 1–4).', vector: 'ခြင်ကျား Aedes aegypti နှင့် Aedes albopictus.', note: 'ခြင်ကျားကိုက်ခြင်းဖြင့်သာ ကူးစက်ပြီး လူမှလူ မကူးပါ.' },
+        spread: { text: 'ခြင်က ရောဂါရှိသူကို ကိုက် → ပိုး ခြင်အတွင်း ၈–၁၂ ရက် → နောက်တစ်ဦးကို ကိုက်ကူးစက်. ခြင်ကျားသည် ရေသန့်အိုးခွက်များတွင် ဥဥသည်.', stages: [
+          { key: 'egg', zh: 'ဥ: ရေဝိုင်းကြီးသော ခွက်နံရံတွင် ဥဥပြီး ရေပြန်တဲ့အခါ ပေါက်သည်.' },
+          { key: 'larva', zh: 'ခြင်လောင်း: ရေထဲတွင် ၅–၁၀ ရက် နေပြီး အဆင့် ၄ ဆင့် ကူးသည်.' },
+          { key: 'pupa', zh: 'ခြင်ပိုးတုံး: မစားတော့ဘဲ ၂ ရက်ခန့်တွင် ခြင်ဖြစ်သည်.' },
+          { key: 'adult', zh: 'ခြင်မကြီး: နေ့အချိန် ကိုက်ပြီး နံနက်/ညနေ အများဆုံး.' }
+        ], compare: 'ခြင်ကျားသည် လူနေအိမ်အနီး ရေသန့်အိုးခွက်တွင် ဥဥသည်; ဖျော့ခြင် (ငှက်ဖျား) သည် သဘာဝရေ ကြိုက်ပြီး ညဘက် ကိုက်သည်.' },
+        timeline: [
+          { d: 'နေ့ ၁', t: 'အဖျား ၃၉–၄၀°C', x: 'ခေါင်းကိုက်ပြင်း၊ မျက်လုံးနောက် နာသည်' },
+          { d: 'နေ့ ၂', t: 'ကြွက်သား/အဆစ် နာကျင်', x: 'အရိုးများ နာကျင်ပြင်း၊ ပျို့ချင်' },
+          { d: 'နေ့ ၃', t: 'အဖုထွက်', x: 'ကိုယ်လုံး လက်ခြေတွင် အဖု' },
+          { d: 'နေ့ ၄', t: 'အဖျား ဆက်ရှိ', x: 'သွားဖုံး/နှာခေါင်း သွေးထွက်နိုင်' },
+          { d: 'နေ့ ၅', t: '⚠️ အဖျားကျသော်လည်း ပိုဆိုး', x: 'အဖျားကျသော်လည်း ရောဂါပိုဆိုး = အန္တရာယ်', warn: true },
+          { d: 'နေ့ ၆', t: '⚠️ အန္တရာယ်လက္ခဏာ', x: 'ဗိုက်နာပြင်း၊ အန်ဆက်တိုက်၊ သွေးထွက်၊ မှိုင်းလျှော်', warn: true },
+          { d: 'နေ့ ၇', t: '⚠️ ချက်ချင်း ဆရာဝန်ပြ', x: 'အန္တရာယ်လက္ခဏာ တစ်ခုခုရှိလျှင် ဆေးရုံချက်ချင်း', warn: true }
+        ],
+        tnote: 'သွေးလွန်တုပ်ကွေးပြင်းထန်မှုသည် အဖျားစတင်ကျသည့်အချိန် (နေ့ ၃–၇) တွင် ဖြစ်တတ်သည်။ <b>အန္တရာယ်လက္ခဏာ: ဗိုက်နာပြင်း · အန်ဆက်တိုက် · သွေးထွက် · မှိုင်းလျှော် · ဆီးနည်း</b>.',
+        prevent: [
+          { ic: 'drop', t: 'ရေဝိုင်းရှင်း', d: 'ခွက်များ တာယာများ ပုလင်းများ အပတ်စဉ် ရှင်းပါ.' },
+          { ic: 'net', t: 'ခြင်ထောင်', d: 'အိပ်သည့်အခါ ခြင်ထောင် သုံးပါ — ခရီးသွားစဉ် အထူး.' },
+          { ic: 'spray', t: 'ခြင်ဆေး', d: 'DEET ပါသော ခြင်ဆေး သုံးပါ.' },
+          { ic: 'shirt', t: 'လက်ရှည်', d: 'လက်ရှည်အင်္ကျီ ဘောင်းဘီရှည် ဝတ်ပါ.' },
+          { ic: 'house', t: 'နေရာထိုင်ခင်း', d: 'ခြင်လုံ သို့မဟုတ် လေအေးပေးစက် ရှိသော အခန်း ရွေးပါ.' }
+        ],
+        treat: [
+          { ic: 'plus', t: 'စောစော ဆရာဝန်ပြ', d: 'အဖျားနှင့် ခြင်ကိုက်ခံရမှု ရှိပါက ဆရာဝန်ကို ပြောပါ.' },
+          { ic: 'rest', t: 'အနားယူ ရေသောက်', d: 'လုံလောက်စွာ အနားယူပြီး ရေကို ညွှန်ကြားချက်အတိုင်း သောက်ပါ.' },
+          { ic: 'pill', t: 'ဆေးဆရာဝန်ညွှန်ကြားချက်သာ', d: 'အက်စပရင်/အိုင်ဘူပရိုဖန် ကိုယ်တိုင် မသောက်ပါနှင့်.' }
+        ],
+        emerg: 'အန္တရာယ်လက္ခဏာ (ဗိုက်နာပြင်း၊ အန်ခြင်း၊ သွေးထွက်၊ မှိုင်းလျှော်) ရှိလျှင် <b>ချက်ချင်း ဆေးရုံတက်ပါ</b>.',
+        sources: [SRC.whoDen, SRC.cdc, SRC.lm]
+      }
+    },
+    vi: {
+      name: 'Tiếng Việt', cb: 'Nội dung này chỉ để phổ biến kiến thức, không phải lời khuyên y tế; nếu sốt cao / chảy máu / hôn mê, hãy đi khám ngay',
+      mtNote: 'Bản dịch sơ bộ — chờ hiệu đính', dTabNote: 'Sốt xuất huyết có bản tiếng Việt; bệnh khác xem bản Trung/Anh',
+      dsecTitle: 'Sốt xuất huyết · 6 bước', dsecSub: 'IDENTIFY · TRANSMIT · SYMPTOM · PREVENT · TREAT · SOURCE',
+      tabs: { dengue: 'Sốt xuất huyết', malaria: 'Sốt rét (Trung/EN)', chik: 'Sốt chikungunya (Trung/EN)' },
+      tabTag: { dengue: 'Chính', malaria: '', chik: '' },
+      stepsTitle: ['① Là gì', '② Lây lan thế nào', '③ Diễn biến triệu chứng', '④ Phòng bệnh', '⑤ Điều trị', '⑥ Nguồn tham khảo'],
+      stepHint: { what: 'Mầm bệnh · vật trung gian', spread: 'Vòng đời muỗi', timeline: 'Ngày sốt → dấu hiệu nguy hiểm', prevent: '5 cách chống muỗi', treat: 'Đi khám thôi · không kê thuốc', src: 'WHO · CDC · LMCPH' },
+      dengue: {
+        what: { pathogen: 'Virus sốt xuất huyết (DENV tuýp 1–4).', vector: 'Muỗi Aedes aegypti và Aedes albopictus.', note: 'Chỉ lây qua muỗi vằn đốt, không lây trực tiếp từ người sang người.' },
+        spread: { text: 'Muỗi đốt người nhiễm → virus nhân lên trong muỗi 8–12 ngày → đốt người khác lây tiếp. Muỗi vằn đẻ trứng trong nước sạch đọng ở vật chứa.', stages: [
+          { key: 'egg', zh: 'Trứng: đẻ ở thành vật chứa nước đọng, chịu khô được nhiều tháng.' },
+          { key: 'larva', zh: 'Bọ gậy: sống trong nước, 5–10 ngày qua 4 lần lột xác.' },
+          { key: 'pupa', zh: 'Nhộng: không ăn, ~2 ngày thành muỗi.' },
+          { key: 'adult', zh: 'Muỗi cái: đốt ban ngày, cao điểm sáng sớm và chiều tối.' }
+        ], compare: 'Muỗi vằn (sốt xuất huyết) sống gần nhà, đẻ trong nước sạch đọng; muỗi Anopheles (sốt rét) thích nước tự nhiên, đốt ban đêm.' },
+        timeline: [
+          { d: 'Ngày 1', t: 'Sốt cao đột ngột 39–40°C', x: 'Đau đầu dữ dội, đau sau hốc mắt' },
+          { d: 'Ngày 2', t: 'Đau cơ khớp', x: 'Đau nhức toàn thân, buồn nôn' },
+          { d: 'Ngày 3', t: 'Nổi ban', x: 'Ban ở thân và chân tay, chán ăn' },
+          { d: 'Ngày 4', t: 'Sốt kéo dài', x: 'Một số có chảy máu chân răng, mũi' },
+          { d: 'Ngày 5', t: '⚠️ Hạ sốt nhưng nặng hơn', x: 'Hạ sốt mà triệu chứng tăng = dấu hiệu nguy hiểm', warn: true },
+          { d: 'Ngày 6', t: '⚠️ Dấu hiệu nguy hiểm', x: 'Đau bụng dữ dội, nôn liên tục, chảy máu, lơ mơ', warn: true },
+          { d: 'Ngày 7', t: '⚠️ Đi khám ngay', x: 'Có bất kỳ dấu hiệu nguy hiểm nào → nhập viện ngay', warn: true }
+        ],
+        tnote: 'Sốt xuất huyết nặng thường xảy ra khi hạ sốt (khoảng ngày 3–7). <b>Dấu hiệu nguy hiểm: đau bụng dữ dội · nôn liên tục · chảy máu · lơ mơ · tiểu ít</b>.',
+        prevent: [
+          { ic: 'drop', t: 'Dọn nước đọng', d: 'Đổ nước đọng ở chậu, lốp xe, chai lọ mỗi tuần.' },
+          { ic: 'net', t: 'Màn ngủ', d: 'Ngủ trong màn, đặc biệt khi đi du lịch.' },
+          { ic: 'spray', t: 'Thuốc chống muỗi', d: 'Dùng thuốc chống muỗi có DEET.' },
+          { ic: 'shirt', t: 'Áo dài tay', d: 'Mặc áo dài tay và quần dài.' },
+          { ic: 'house', t: 'Nơi lưu trú', d: 'Chọn phòng có lưới chống muỗi hoặc máy lạnh.' }
+        ],
+        treat: [
+          { ic: 'plus', t: 'Đi khám sớm', d: 'Sốt kèm tiền sử bị muỗi đốt hãy báo bác sĩ.' },
+          { ic: 'rest', t: 'Nghỉ ngơi và bù nước', d: 'Nghỉ ngơi đầy đủ, bù nước theo hướng dẫn.' },
+          { ic: 'pill', t: 'Thuốc theo chỉ định', d: 'Không tự uống aspirin hoặc ibuprofen (nguy cơ chảy máu).' }
+        ],
+        emerg: 'Có dấu hiệu nguy hiểm (đau bụng dữ dội, nôn, chảy máu, lơ mơ, tiểu ít) hãy <b>đi bệnh viện ngay</b>.',
+        sources: [SRC.whoDen, SRC.cdc, SRC.lm]
+      }
+    }
+  };
+}
+
+var DATA = {
+  zh: L_zh,
+  en: L_en,
+  lo: minors().lo,
+  th: minors().th,
+  my: minors().my,
+  vi: minors().vi
+};
+
+var LANG_LABEL = { zh: '中文', en: 'English', lo: 'ລາວ', th: 'ไทย', my: 'မြန်မာ', vi: 'Tiếng Việt' };
+var MINOR = { lo: true, th: true, my: true, vi: true };
+
+/* ================= 渲染 ================= */
+var $ = function (id) { return document.getElementById(id); };
+
+function T(key) {
+  var v = DATA[LANG][key];
+  return v !== undefined ? v : DATA.zh[key];
+}
+
+function Td(disease, key) {
+  var v = DATA[LANG][disease] && DATA[LANG][disease][key];
+  return v !== undefined ? v : DATA.zh[disease][key];
+}
+
+var ICONS = {
+  drop: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></svg>',
+  net: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 16h16M10 4v16M16 4v16"/></svg>',
+  spray: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 3h8M10 3v3M5 6h10v4H5zM12 13v-2h2v2a2 2 0 0 0 2 2v1M12 15h4v1a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-1z"/><path d="M4 6h2v7H4zM14 10h2v4h-2z"/></svg>',
+  shirt: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10l3 5-4 2-1 9H9l-1-9-4-2z"/></svg>',
+  house: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+  rest: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5c4-3 10-3 14 0M4 20c5-3 11-3 16 0M12 2v20"/></svg>',
+  pill: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M3 12h18"/></svg>',
+  test: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>'
+};
+
+function renderLang() {
+  var D = DATA[LANG];
+  $('cbText').textContent = T('cb');
+  $('mapTitle').textContent = T('mapTitle');
+  $('mapSub').textContent = T('mapSub');
+  $('mCardTitle').textContent = T('mCardTitle');
+  $('mCardTag').textContent = T('mCardTag');
+  $('mCardBody').textContent = T('mCardBody');
+  $('mCardHint').textContent = T('mCardHint');
+  $('dsecTitle').textContent = T('dsecTitle');
+  $('dsecSub').textContent = T('dsecSub');
+  $('dTabNote').textContent = T('dTabNote');
+  $('mtNote').textContent = T('mtNote') || '';
+  $('mtNote').style.display = T('mtNote') ? 'inline-flex' : 'none';
+  var tabs = T('tabs');
+  var btns = $('dTabs').children;
+  for (var i = 0; i < btns.length; i++) {
+    var key = btns[i].getAttribute('data-d');
+    btns[i].textContent = tabs[key] || DATA.zh.tabs[key];
+  }
+  /* 图例：六病颜色 */
+  var leg = $('mlegend');
+  if (leg) {
+    var dorder = ['dengue', 'malaria', 'chik', 'cholera', 'typhoid', 'je'];
+    leg.innerHTML = dorder.map(function (k) {
+      return '<span><i style="background:' + DISEASE_COLORS[k] + '"></i><span>' + esc(tabs[k] || DATA.zh.tabs[k]) + '</span></span>';
+    }).join('');
+  }
+  renderMapInfo();
+  renderSteps();
+  renderPreventList();
+  renderMyths();
+  renderStory();
+  $('footNote').textContent = T('foot');
+  /* 小语种下禁用非登革热 Tab 提示 */
+  var minorOnlyDengue = MINOR[LANG] && LANG !== 'zh' && LANG !== 'en';
+  for (var j = 0; j < btns.length; j++) {
+    var dk = btns[j].getAttribute('data-d');
+    if (minorOnlyDengue && dk !== 'dengue') {
+      btns[j].disabled = false;
+      btns[j].style.opacity = dk === ACTIVE_D ? 1 : 0.55;
+    } else {
+      btns[j].style.opacity = 1;
+    }
+  }
+}
+
+function renderMapInfo() {
+  var r = DATA.zh.region[REGION_ON];
+  var localized = T('region') || null;
+  if (localized && localized[REGION_ON]) r = localized[REGION_ON];
+  if (!r) return;
+  $('mCardTitle').textContent = r.t;
+  $('mCardTag').textContent = r.tag;
+  $('mCardBody').textContent = r.body;
+  $('mCardHint').textContent = r.hint;
+  $('mCardPh').textContent = localized ? '' : (LANG === 'zh' || LANG === 'en') ? '' : LANG_LABEL[LANG] + ' · 该地区信息暂以中文为准';
+  var card = $('mCard');
+  card.classList.remove('hl');
+  void card.offsetWidth;
+  card.classList.add('hl');
+  highlightRegion(REGION_ON);
+}
+
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+function renderSteps() {
+  var dis = DATA[LANG][ACTIVE_D] || DATA.zh[ACTIVE_D];
+  var st = T('stepsTitle');
+  var hint = T('stepHint');
+  var s = '';
+  /* ① 是什么 */
+  var plab = { zh: '病原体', en: 'Pathogen', lo: 'ເຊື້ອ', th: 'เชื้อ', my: 'ပိုး', vi: 'Mầm bệnh' };
+  var vlab = { zh: '传播媒介', en: 'Vector', lo: 'ພາຫະ', th: 'พาหะ', my: 'ခြင်', vi: 'Vật trung gian' };
+  s += '<div class="step"><div class="snum">1</div><h3>' + st[0] + '</h3><div class="sbody">' +
+    '<p><b>' + plab[LANG] + '：</b>' + esc(dis.what.pathogen) + '</p>' +
+    '<p><b>' + vlab[LANG] + '：</b>' + esc(dis.what.vector) + '</p>' +
+    '<p><b class="em">⚠ </b>' + esc(dis.what.note) + '</p></div></div>';
+  /* ② 怎么传 */
+  var isFo = dis.spread && dis.spread.mode === 'fecaloral';
+  if (isFo) {
+    s += '<div class="step"><div class="snum">2</div><h3>' + st[1] + '</h3><div class="sbody">' +
+      '<p>' + esc(dis.spread.text) + '</p>' +
+      '<div class="chain">' + dis.spread.chain.map(function (c, ci) {
+        return '<div class="clink rv d' + ((ci % 3) + 1) + '"><span class="cno">' + (ci + 1) + '</span><div><b>' + esc(c.t) + '</b><p>' + esc(c.d) + '</p></div></div>';
+      }).join('') + '</div>' +
+      '<p class="tnote">' + esc(dis.spread.compare) + '</p></div></div>';
+  } else {
+    s += '<div class="step"><div class="snum">2</div><h3>' + st[1] + '</h3><div class="sbody"><div class="life">' +
+      '<div>' + lifeSvg() + '</div>' +
+      '<div><p>' + esc(dis.spread.text) + '</p>' +
+      '<div class="linfo" id="linfo"><h5 id="ltitle"></h5><p id="lbody"></p><div class="lvs" id="lvs"></div></div>' +
+      '</div></div><p class="tnote">' + esc(dis.spread.compare) + '</p></div></div>';
+  }
+  /* ③ 症状时间轴 */
+  s += '<div class="step"><div class="snum">3</div><h3>' + st[2] + '</h3><div class="sbody"><div class="timeline">' +
+    '<div class="tline" id="tline"></div>' +
+    '<div class="tinfo" id="tinfo"></div>' +
+    '<p class="tnote">' + dis.tnote.replace(/<b>/g, '<b>') + '</p>' +
+    '</div></div></div>';
+  /* ④ 怎么防 */
+  s += '<div class="step"><div class="snum">4</div><h3>' + st[3] + '</h3><div class="sbody"><div class="grid2">' +
+    dis.prevent.map(function (p) {
+      return '<div class="ck"><div class="ic">' + (ICONS[p.ic] || '') + '</div><div><h4>' + esc(p.t) + '</h4><p>' + esc(p.d) + '</p></div></div>';
+    }).join('') +
+    '</div></div></div>';
+  /* ⑤ 怎么治 */
+  s += '<div class="step"><div class="snum">5</div><h3>' + st[4] + '</h3><div class="sbody"><div class="treat">' +
+    dis.treat.map(function (t2) {
+      return '<div class="doc"><div class="ic">' + (ICONS[t2.ic] || '') + '</div><div><h4>' + esc(t2.t) + '</h4><p>' + esc(t2.d) + '</p></div></div>';
+    }).join('') +
+    '</div><div class="emerg" style="margin-top:14px">' + dis.emerg.replace(/<b>/g, '<b>') + '</div></div></div>';
+  /* ⑥ 权威来源 */
+  s += '<div class="step"><div class="snum">6</div><h3>' + st[5] + '</h3><div class="sbody"><div class="srcs">' +
+    dis.sources.map(function (so) {
+      return '<a class="src" href="' + so.url + '" target="_blank" rel="noopener">' + esc(so.label) + ' ↗</a>';
+    }).join('') +
+    '</div></div></div>';
+  $('stepsBody').innerHTML = s;
+  var sb = $('stepsBody');
+  sb.classList.remove('fadein');
+  void sb.offsetWidth;
+  sb.classList.add('fadein');
+  renderLife();
+  renderTimeline();
+  observeReveal();
+}
+
+/* 蚊子生活史 SVG */
+function lifeSvg() {
+  var cy = 132;
+  var R = 104;
+  var pos = [
+    { key: 'egg',   x: 260, y: cy - R },
+    { key: 'larva', x: 260 + R, y: cy },
+    { key: 'pupa',  x: 260, y: cy + R },
+    { key: 'adult', x: 260 - R, y: cy }
+  ];
+  var dots = pos.map(function (p, i) {
+    var nm = LANG === 'zh' ? ['卵', '幼虫', '蛹', '成蚊'][i] : ['Eggs', 'Larvae', 'Pupae', 'Adult'][i];
+    return '<g class="lstg" data-s="' + p.key + '">' +
+      '<circle class="ring" cx="' + p.x + '" cy="' + p.y + '" r="34" fill="rgba(91,138,62,.08)" stroke="rgba(91,138,62,.45)" stroke-width="1.6"/>' +
+      '<text class="lname" x="' + p.x + '" y="' + (p.y + 4) + '" fill="#35532a" font-size="13" font-weight="600">' + nm + '</text>' +
+      '</g>';
+  }).join('');
+  return '<svg viewBox="0 0 520 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="蚊子生活史">' +
+    '<circle cx="260" cy="132" r="82" fill="none" stroke="rgba(91,138,62,.3)" stroke-dasharray="6 8" stroke-width="2">' +
+    '<animateTransform attributeName="transform" type="rotate" from="0 260 132" to="360 260 132" dur="24s" repeatCount="indefinite"/></circle>' +
+    '<text x="260" y="128" text-anchor="middle" fill="#3f6a31" font-size="12" font-weight="600">' + (LANG === 'zh' ? '蚊媒生活史' : LANG === 'en' ? 'Life cycle' : 'ວົງຈອນຊີວິດ') + '</text>' +
+    '<text x="260" y="146" text-anchor="middle" fill="rgba(90,110,70,.7)" font-size="10.5">' + (LANG === 'zh' ? '点击每个阶段查看说明' : LANG === 'en' ? 'Click a stage' : 'ກົດເບິ່ງແຕ່ລະໄລຍະ') + '</text>' +
+    dots + '</svg>';
+}
+
+function renderLife() {
+  var stages = Td(ACTIVE_D, 'spread').stages;
+  var els = document.querySelectorAll('.lstg');
+  var first = true;
+  for (var i = 0; i < els.length; i++) {
+    els[i].addEventListener('click', (function (el) {
+      return function () { selectStage(el.getAttribute('data-s')); };
+    })(els[i]));
+    if (first) { els[i].classList.add('on'); selectStage(els[i].getAttribute('data-s')); first = false; }
+  }
+  function selectStage(key) {
+    var stg = null;
+    for (var j = 0; j < stages.length; j++) if (stages[j].key === key) stg = stages[j];
+    if (!stg) return;
+    for (var k = 0; k < els.length; k++) els[k].classList.toggle('on', els[k].getAttribute('data-s') === key);
+    var lnames = { zh: { egg: '卵', larva: '幼虫', pupa: '蛹', adult: '成蚊' }, en: { egg: 'Eggs', larva: 'Larvae', pupa: 'Pupae', adult: 'Adult' } };
+    var nm2 = (lnames.zh[key] && LANG === 'zh') ? lnames.zh[key] : (lnames.en[key] || key);
+    $('ltitle').textContent = nm2;
+    $('lbody').textContent = stg.zh;
+    $('lvs').innerHTML = '<i>' + esc(stg.key) + '</i>';
+  }
+}
+
+function renderTimeline() {
+  var tl = Td(ACTIVE_D, 'timeline');
+  var wrap = $('tline');
+  var chips = tl.map(function (it, i) {
+    var warn = it.warn ? ' warn' : '';
+    return '<button class="tchip' + warn + (i === 0 ? ' on' : '') + '" data-i="' + i + '"><span class="td">' + esc(it.d) + '</span><span class="tt">' + esc(it.t) + '</span></button>';
+  }).join('');
+  wrap.innerHTML = chips;
+  var info = $('tinfo');
+  function show(i) {
+    var it = tl[i];
+    info.className = 'tinfo' + (it.warn ? ' warnbox' : '');
+    info.innerHTML = '<b>' + esc(it.d) + ' · ' + esc(it.t) + '</b><br/>' + esc(it.x);
+    info.classList.add('pop');
+    var c = wrap.children;
+    for (var j = 0; j < c.length; j++) c[j].classList.toggle('on', j === i);
+  }
+  wrap.addEventListener('click', function (e) {
+    var chip = e.target.closest('.tchip');
+    if (!chip) return;
+    show(parseInt(chip.getAttribute('data-i'), 10));
+  });
+  show(0);
+}
+
+function renderStory() {
+  var st = T('story') || DATA.zh.story;
+  var s = '<p>' + st[0] + '</p><p>' + st[1] + '</p><p>' + st[2] + '</p><ul>';
+  var items = st[3];
+  if (Object.prototype.toString.call(items) === '[object Array]') {
+    for (var i = 0; i < items.length; i++) s += '<li>' + items[i] + '</li>';
+  } else {
+    s += '<li>' + items + '</li>';
+  }
+  s += '</ul>';
+  $('storyBody').innerHTML = s;
+}
+
+function renderPreventList() {
+  var items = T('prevList') || DATA.zh.prevList;
+  $('prevTitle').textContent = T('prevTitle');
+  $('prevSub').textContent = T('prevSub');
+  $('prevBody').innerHTML = items.map(function (p, i) {
+    return '<div class="pv rv d' + ((i % 4) + 1) + '"><div class="ic">' + (ICONS[p.ic] || '') + '</div><div><h4>' + esc(p.t) + '</h4><p>' + esc(p.d) + '</p></div></div>';
+  }).join('');
+  observeReveal();
+}
+
+function renderMyths() {
+  var items = T('myths') || DATA.zh.myths;
+  $('mythTitle').textContent = T('mythTitle');
+  $('mythBody').innerHTML = items.map(function (m, i) {
+    return '<div class="myth rv d' + ((i % 4) + 1) + (i === 0 ? ' open' : '') + '"><button class="mq"><span class="mi">!</span>' + esc(m.q) +
+      '<span class="arrow">▼</span></button><div class="ma">' + esc(m.a) + '</div></div>';
+  }).join('');
+  observeReveal();
+  var mqs = document.querySelectorAll('#mythBody .mq');
+  for (var j = 0; j < mqs.length; j++) {
+    mqs[j].addEventListener('click', function () {
+      this.parentElement.classList.toggle('open');
+    });
+  }
+}
+
+/* ================= 交互绑定 ================= */
+function bindAll() {
+  var lcs = document.querySelectorAll('.lchip');
+  for (var i = 0; i < lcs.length; i++) {
+    lcs[i].addEventListener('click', function () {
+      for (var k = 0; k < lcs.length; k++) lcs[k].classList.remove('on');
+      this.classList.add('on');
+      LANG = this.getAttribute('data-lang');
+      if (MINOR[LANG] && ACTIVE_D !== 'dengue') ACTIVE_D = 'dengue';
+      renderLang();
+      setTabUI();
+    });
+  }
+  var dts = document.querySelectorAll('.dtab');
+  for (var j = 0; j < dts.length; j++) {
+    dts[j].addEventListener('click', function () {
+      ACTIVE_D = this.getAttribute('data-d');
+      setTabUI();
+      renderSteps();
+    });
+  }
+}
+
+function setTabUI() {
+  var dts = document.querySelectorAll('.dtab');
+  for (var i = 0; i < dts.length; i++) {
+    dts[i].classList.toggle('on', dts[i].getAttribute('data-d') === ACTIVE_D);
+  }
+}
+
+/* ================= 真实地图（Leaflet + Natural Earth 边界） ================= */
+var MAP = { done: false, map: null, regionById: {}, yunnan: null, cur: null };
+var RISK_MID = { cn: true, np: true, pk: true, af: true, bt: true };
+var NAME_MAP = {
+  cn: ['China'], np: ['Nepal'], in: ['India'], bd: ['Bangladesh'], lk: ['Sri Lanka'],
+  mm: ['Myanmar', 'Burma'], la: ['Laos'], th: ['Thailand'], vn: ['Vietnam'], kh: ['Cambodia'],
+  pk: ['Pakistan'], af: ['Afghanistan'], bt: ['Bhutan'], ph: ['Philippines'], my: ['Malaysia'], id: ['Indonesia']
+};
+var DISEASE_COLORS = { dengue: '#e8463a', malaria: '#c56cff', chik: '#22d3ee', cholera: '#4fa8ee', typhoid: '#7cb342', je: '#efaa17' };
+/* 每病高发/易发点位（参考《东南亚与南亚常见疾病防治手册》的流行地区描述） */
+var HOTSPOTS = [
+  { d: 'dengue', lat: -6.2, lng: 106.8, place: '雅加达 · 印尼', note: '东南亚登革热负担最重的城市之一，雨季暴发' },
+  { d: 'dengue', lat: 14.6, lng: 121.0, place: '马尼拉 · 菲律宾', note: '登革热常年流行，雨季病例激增' },
+  { d: 'dengue', lat: 13.7, lng: 100.5, place: '曼谷 · 泰国', note: '全国性流行，旅游区白天也需防蚊' },
+  { d: 'dengue', lat: 23.8, lng: 90.4, place: '达卡 · 孟加拉国', note: '城市大规模登革热暴发' },
+  { d: 'dengue', lat: 6.9, lng: 79.8, place: '科伦坡 · 斯里兰卡', note: '登革热全年流行、雨季加重' },
+  { d: 'dengue', lat: 10.8, lng: 106.7, place: '胡志明市 · 越南', note: '南部城市常年流行' },
+  { d: 'dengue', lat: 16.8, lng: 96.2, place: '仰光 · 缅甸', note: '雨季暴发常见，与云南边境往来密切' },
+  { d: 'dengue', lat: 22.0, lng: 100.8, place: '西双版纳 · 云南', note: '本地传播风险与境外输入相关' },
+  { d: 'dengue', lat: 23.1, lng: 113.3, place: '广州 · 广东', note: '南方省份夏秋季本地暴发' },
+  { d: 'dengue', lat: 30.3, lng: 120.2, place: '杭州 · 浙江', note: '南方省份夏秋季本地暴发' },
+  { d: 'malaria', lat: 22.3, lng: 92.2, place: '吉大港山区 · 孟加拉国', note: '丘陵地区疟疾传播' },
+  { d: 'malaria', lat: 20.5, lng: 97.5, place: '掸邦丛林 · 缅甸', note: '边境丛林地带风险最高' },
+  { d: 'malaria', lat: 18.0, lng: 105.0, place: '中南部 · 老挝', note: '南部省份存在传播' },
+  { d: 'malaria', lat: 13.7, lng: 107.0, place: '拉达那基里 · 柬埔寨', note: '森林地区疟疾风险高' },
+  { d: 'malaria', lat: 34.5, lng: 69.2, place: '东部低地 · 阿富汗', note: '疟疾流行、医疗可及性低' },
+  { d: 'malaria', lat: 27.1, lng: 90.8, place: '南部低地 · 不丹', note: '低海拔地区疟疾传播' },
+  { d: 'malaria', lat: -4.0, lng: 138.0, place: '巴布亚 · 印尼东部', note: '东部高疟疾地区' },
+  { d: 'malaria', lat: 26.1, lng: 94.6, place: '东北部 · 印度', note: '中部东部各邦广泛流行' },
+  { d: 'chik', lat: 13.1, lng: 80.3, place: '金奈 · 印度', note: '基孔肯雅热流行区' },
+  { d: 'chik', lat: 3.1, lng: 101.7, place: '吉隆坡 · 马来西亚', note: '与登革热同期流行' },
+  { d: 'chik', lat: 24.0, lng: 97.8, place: '瑞丽 · 云南', note: '近年有本地病例报告' },
+  { d: 'chik', lat: 14.6, lng: 121.0, place: '马尼拉 · 菲律宾', note: '基孔肯雅热流行区' },
+  { d: 'chik', lat: 3.6, lng: 98.7, place: '棉兰 · 印尼', note: '东南亚流行区' },
+  { d: 'cholera', lat: 28.6, lng: 77.2, place: '德里 · 印度', note: '霍乱经污染水源传播' },
+  { d: 'cholera', lat: 23.8, lng: 90.4, place: '达卡 · 孟加拉国', note: '供水卫生条件差的地区易暴发' },
+  { d: 'cholera', lat: 34.5, lng: 69.2, place: '喀布尔 · 阿富汗', note: '战乱与卫生设施不足地区高发' },
+  { d: 'cholera', lat: 16.8, lng: 96.2, place: '仰光 · 缅甸', note: '东南亚流行地区' },
+  { d: 'typhoid', lat: 24.9, lng: 67.0, place: '卡拉奇 · 巴基斯坦', note: '伤寒负担全球最重之一' },
+  { d: 'typhoid', lat: 28.6, lng: 77.2, place: '德里 · 印度', note: '南亚伤寒高负担地区' },
+  { d: 'typhoid', lat: 27.7, lng: 85.3, place: '加德满都 · 尼泊尔', note: '伤寒流行区' },
+  { d: 'typhoid', lat: 23.8, lng: 90.4, place: '达卡 · 孟加拉国', note: '伤寒流行区' },
+  { d: 'je', lat: 27.0, lng: 80.0, place: '北方邦稻田区 · 印度', note: '稻田—猪圈农村风险最高' },
+  { d: 'je', lat: 26.5, lng: 84.0, place: '特莱平原 · 尼泊尔', note: '水稻种植区流行' },
+  { d: 'je', lat: 21.0, lng: 105.8, place: '河内周边 · 越南', note: '农村稻区流行' },
+  { d: 'je', lat: 18.8, lng: 98.9, place: '清迈周边 · 泰国', note: '农村稻区流行' },
+  { d: 'je', lat: 11.6, lng: 104.9, place: '金边周边 · 柬埔寨', note: '农村稻区流行' },
+  { d: 'je', lat: 22.8, lng: 100.9, place: '思茅周边 · 云南', note: '水稻种植区需接种疫苗+防蚊' }
+];
+var YUNNAN_BOX = [[97.5,29.2],[100.5,28.9],[103.4,29.0],[106.2,27.2],[106.0,24.0],[105.2,22.8],[102.0,21.2],[98.5,21.1],[97.5,24.0],[97.6,27.0]];
+
+function regionLabel(id) {
+  var loc = T('region');
+  return (loc && loc[id]) ? loc[id].t : DATA.zh.region[id].t;
+}
+function baseStyle(id) {
+  var mid = RISK_MID[id];
+  return { color: 'rgba(160,225,255,.65)', weight: 1.2,
+    fillColor: mid ? '#efaa17' : '#e8463a', fillOpacity: mid ? 0.34 : 0.40 };
+}
+function activeStyle() {
+  return { weight: 2.5, color: '#fff', fillColor: '#ff8f86', fillOpacity: 0.62 };
+}
+function hoverStyle() {
+  return { weight: 2.2, color: '#fff', fillOpacity: 0.55 };
+}
+function wireLayer(l, id) {
+  l._rid = id;
+  l.on('mouseover', function () { l.setStyle(hoverStyle()); });
+  l.on('mouseout', function () { l.setStyle(MAP.cur === l ? activeStyle() : baseStyle(id)); });
+  l.on('click', function () { REGION_ON = id; renderMapInfo(); });
+  l.bindTooltip(regionLabel(id), { className: 'hmtip', sticky: true });
+}
+function highlightRegion(id) {
+  if (!MAP.done) return;
+  var target = (id === 'cn') ? MAP.yunnan : MAP.regionById[id];
+  if (!target) return;
+  if (MAP.cur && MAP.cur !== target) MAP.cur.setStyle(baseStyle(MAP.cur._rid));
+  target.setStyle(activeStyle());
+  MAP.cur = target;
+}
+function failMap(msg) {
+  var fb = $('mapFallback');
+  fb.textContent = msg || '地图加载失败：需要联网获取真实底图与边界数据，请检查网络后刷新页面。';
+  fb.className = 'mapfall on';
+}
+function addHotspots() {
+  if (!MAP.done) return;
+  var g = L.layerGroup().addTo(MAP.map);
+  HOTSPOTS.forEach(function (h) {
+    var c = DISEASE_COLORS[h.d];
+    var m = L.circleMarker([h.lat, h.lng], {
+      radius: 7, color: '#04122a', weight: 1.5, className: 'hot',
+      fillColor: c, fillOpacity: 0.92
+    }).addTo(g);
+    var nm = (DATA[LANG].tabs && DATA[LANG].tabs[h.d]) || DATA.zh.tabs[h.d];
+    m.bindTooltip('<b>' + nm + '</b> · ' + h.place + '<br/>' + h.note, { className: 'hmtip', sticky: true });
+    m.on('click', function () {
+      ACTIVE_D = h.d;
+      setTabUI();
+      renderSteps();
+    });
+  });
+}
+
+function initMap() {
+  if (!window.L || !window.topojson) { failMap(); return; }
+  var map = L.map('leafletMap', { zoomControl: true, scrollWheelZoom: false, minZoom: 3, maxZoom: 8 })
+    .setView([17.5, 101.5], 4);
+  map.setMaxBounds([[-15, 55], [40, 140]]);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    { attribution: '&copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors', maxZoom: 16 }).addTo(map);
+  MAP.map = map;
+  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function (world) {
+      var features = topojson.feature(world, world.objects.countries).features;
+      var byName = {};
+      features.forEach(function (f) { byName[f.properties.name] = f; });
+      Object.keys(NAME_MAP).forEach(function (id) {
+        for (var i = 0; i < NAME_MAP[id].length; i++) {
+          var f = byName[NAME_MAP[id][i]];
+          if (f) { f._id = id; break; }
+        }
+      });
+      var matched = features.filter(function (f) { return f._id; });
+      var group = L.featureGroup().addTo(map);
+      var layer = L.geoJSON(matched, {
+        style: function (f) { return baseStyle(f._id); }
+      }).addTo(group);
+      layer.eachLayer(function (l) { if (l.feature && l.feature._id) { MAP.regionById[l.feature._id] = l; wireLayer(l, l.feature._id); } });
+      MAP.yunnan = L.polygon(YUNNAN_BOX, baseStyle('cn')).addTo(group);
+      wireLayer(MAP.yunnan, 'cn');
+      map.fitBounds(group.getBounds().pad(0.04), { maxZoom: 5 });
+      MAP.done = true;
+      $('mapFallback').className = 'mapfall off';
+      highlightRegion(REGION_ON);
+      addHotspots();
+    })
+    .catch(function () { failMap(); });
+}
+
+/* ================= 微交互：滚动入场 ================= */
+var revealIO = null;
+var revealRaf = null;
+function revealAll() {
+  var els = document.querySelectorAll('.rv:not(.in)');
+  for (var i = 0; i < els.length; i++) els[i].classList.add('in');
+}
+function forceInViewport() {
+  revealRaf = null;
+  if (!revealIO) { revealAll(); return; }
+  var els = document.querySelectorAll('.rv:not(.in)');
+  if (!els.length) return;
+  var vh = window.innerHeight || document.documentElement.clientHeight;
+  if (!vh || !document.documentElement.clientWidth) { revealAll(); return; } /* 视口不可用（离屏/iframe/0 尺寸）→ 全部显现，绝不白屏 */
+  for (var i = 0; i < els.length; i++) {
+    var r = els[i].getBoundingClientRect();
+    if (r.top < vh && r.bottom > 0) els[i].classList.add('in');
+  }
+}
+function onScrollReveal() {
+  if (revealRaf) return;
+  revealRaf = requestAnimationFrame(function () { forceInViewport(); });
+}
+function observeReveal() {
+  if (!revealIO) { forceInViewport(); return; }
+  var els = document.querySelectorAll('.rv:not(.in)');
+  for (var i = 0; i < els.length; i++) revealIO.observe(els[i]);
+  forceInViewport();
+}
+function initReveal() {
+  document.documentElement.classList.add('js');
+  if (!('IntersectionObserver' in window)) {
+    revealAll();
+    return;
+  }
+  revealIO = new IntersectionObserver(function (es) {
+    es.forEach(function (en) {
+      if (en.isIntersecting) { en.target.classList.add('in'); revealIO.unobserve(en.target); }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  observeReveal();
+  /* 兜底：不依赖 IO / load——定时检查 + 滚动检查，保证内容永不永久隐藏 */
+  if (!(window.innerHeight || document.documentElement.clientHeight) || !document.documentElement.clientWidth) revealAll();
+  setTimeout(forceInViewport, 500);
+  setTimeout(forceInViewport, 3000);
+  window.addEventListener('scroll', onScrollReveal, { passive: true });
+}
+
+/* 返回顶部 */
+function initToTop() {
+  var btn = $('totop');
+  if (!btn) return;
+  window.addEventListener('scroll', function () {
+    btn.classList.toggle('show', window.pageYOffset > 560);
+  }, { passive: true });
+  btn.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+/* ================= 启动 ================= */
+initReveal();
+renderLang();
+bindAll();
+initMap();
+initToTop();
+</script>
+</body>
+</html>
