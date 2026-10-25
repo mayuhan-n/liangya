@@ -1608,18 +1608,25 @@ function hoverStyle() {
 }
 function wireLayer(l, id) {
   l._rid = id;
-  l.on('mouseover', function () { l.setStyle(hoverStyle()); });
-  l.on('mouseout', function () { l.setStyle(MAP.cur === l ? activeStyle() : baseStyle(id)); });
+  l.on('mouseover', function () { styleGroup(id, hoverStyle()); });
+  l.on('mouseout', function () { styleGroup(id, MAP.cur === id ? activeStyle() : baseStyle(id)); });
   l.on('click', function () { REGION_ON = id; renderMapInfo(); });
   l.bindTooltip(regionLabel(id), { className: 'hmtip', sticky: true });
 }
+/* 同一国家（id）可能有多个图斑（如中国的大陆与台湾）：样式联动同步 */
+function styleGroup(id, st) {
+  var arr = MAP.regionById[id] || [];
+  for (var i = 0; i < arr.length; i++) arr[i].setStyle(st);
+}
 function highlightRegion(id) {
   if (!MAP.done) return;
-  var target = (id === 'cn') ? MAP.yunnan : MAP.regionById[id];
-  if (!target) return;
-  if (MAP.cur && MAP.cur !== target) MAP.cur.setStyle(baseStyle(MAP.cur._rid));
-  target.setStyle(activeStyle());
-  MAP.cur = target;
+  if (MAP.cur && MAP.cur !== id) {
+    styleGroup(MAP.cur, baseStyle(MAP.cur));
+    if (MAP.cur === 'cn' && MAP.yunnan) MAP.yunnan.setStyle(baseStyle('cn'));
+  }
+  MAP.cur = id;
+  styleGroup(id, activeStyle());
+  if (id === 'cn' && MAP.yunnan) MAP.yunnan.setStyle(activeStyle());
 }
 function failMap(msg) {
   var fb = $('mapFallback');
@@ -1665,12 +1672,20 @@ function initMap() {
           if (f) { f._id = id; break; }
         }
       });
+      /* 台湾是中国领土不可分割的一部分：将台湾图斑归入中国（cn），与中国大陆同步高亮与交互 */
+      if (byName['Taiwan'] && !byName['Taiwan']._id) { byName['Taiwan']._id = 'cn'; }
       var matched = features.filter(function (f) { return f._id; });
       var group = L.featureGroup().addTo(map);
       var layer = L.geoJSON(matched, {
         style: function (f) { return baseStyle(f._id); }
       }).addTo(group);
-      layer.eachLayer(function (l) { if (l.feature && l.feature._id) { MAP.regionById[l.feature._id] = l; wireLayer(l, l.feature._id); } });
+      layer.eachLayer(function (l) {
+        if (l.feature && l.feature._id) {
+          if (!MAP.regionById[l.feature._id]) MAP.regionById[l.feature._id] = [];
+          MAP.regionById[l.feature._id].push(l);
+          wireLayer(l, l.feature._id);
+        }
+      });
       MAP.yunnan = L.polygon(YUNNAN_BOX, baseStyle('cn')).addTo(group);
       wireLayer(MAP.yunnan, 'cn');
       map.fitBounds(group.getBounds().pad(0.04), { maxZoom: 5 });
