@@ -268,7 +268,7 @@ window.SPECIES_DATA = {
   },
   species: [
     {
-      id: 'elephant', group: 'mammal', iucn: 'EN', sci: 'Elephas maximus', img: '',
+      id: 'elephant', group: 'mammal', iucn: 'EN', sci: 'Elephas maximus', img: 'img/elephant.jpg',
       reach: ['yun', 'north'],
       l10n: {
         zh: { name: '亚洲象', desc: '现存最大的陆生哺乳动物之一。在澜湄流域，中国云南南部（西双版纳、普洱、临沧等地）的野生种群约 300 头，经边境森林走廊与老挝北部种群相连，是中老跨境生物多样性保护的旗舰物种。', habitat: ['热带季雨林', '沟谷雨林', '竹林—灌丛交错带'], role: '传播种子、开辟林窗，是维持雨林结构的“生态系统工程师”。' },
@@ -281,7 +281,7 @@ window.SPECIES_DATA = {
       }
     },
     {
-      id: 'peafowl', group: 'bird', iucn: 'EN', sci: 'Pavo muticus', img: '',
+      id: 'peafowl', group: 'bird', iucn: 'EN', sci: 'Pavo muticus', img: 'img/peafowl.jpg',
       reach: ['yun', 'north', 'mid'],
       l10n: {
         zh: { name: '绿孔雀', desc: '中国境内唯一的原生野生孔雀，国家一级保护动物。喜栖息于河流两岸的开阔河谷与疏林灌丛，云南南部的残存种群与老挝、泰国、柬埔寨等湄公河流域种群同属一个命运相连的跨境集合种群。', habitat: ['河岸开阔疏林', '河谷灌丛与草地'], role: '河谷生境质量的指示性物种，兼作种子消费者与传播者。' },
@@ -294,7 +294,7 @@ window.SPECIES_DATA = {
       }
     },
     {
-      id: 'gibbon', group: 'mammal', iucn: 'CR', sci: 'Nomascus leucogenys', img: '',
+      id: 'gibbon', group: 'mammal', iucn: 'CR', sci: 'Nomascus leucogenys', img: 'img/gibbon.jpg',
       reach: ['yun', 'north'],
       l10n: {
         zh: { name: '白颊长臂猿', desc: '国家一级保护动物。栖息于原始常绿阔叶林冠层，晨间鸣唱可传数公里，是雨林健康的晴雨表。分布于中国云南南部边境、老挝北部与越南中北部，全球野外种群规模小且持续下降。', habitat: ['常绿阔叶林冠层', '原始山地雨林'], role: '依赖成片原始林，是森林完整度与连通性的指示物种。' },
@@ -307,7 +307,7 @@ window.SPECIES_DATA = {
       }
     },
     {
-      id: 'dolphin', group: 'mammal', iucn: 'EN', sci: 'Orcaella brevirostris', img: '',
+      id: 'dolphin', group: 'mammal', iucn: 'EN', sci: 'Orcaella brevirostris', img: 'img/dolphin.jpg',
       reach: ['lower'],
       l10n: {
         zh: { name: '伊洛瓦底江豚', desc: '栖息于湄公河下游深水河段的小型淡水豚类。湄公河种群估计不足 100 头，主要集中于柬埔寨桔井—上丁一带，被 WWF 列为湄公河健康状况最受关注的旗舰物种之一。', habitat: ['河流深水区', '干支流交汇口'], role: '淡水生态系统中的顶级捕食者之一，种群动态直接反映河道生态健康状况。' },
@@ -320,7 +320,7 @@ window.SPECIES_DATA = {
       }
     },
     {
-      id: 'catfish', group: 'fish', iucn: 'CR', sci: 'Pangasianodon gigas', img: '',
+      id: 'catfish', group: 'fish', iucn: 'CR', sci: 'Pangasianodon gigas', img: 'img/catfish.jpg',
       reach: ['mid', 'lower'],
       l10n: {
         zh: { name: '湄公河巨鲶', desc: '世界最大淡水鱼之一，历史记录体长近 3 米、体重逾 290 公斤。幼鱼在洞里萨湖周边水域育肥，成鱼沿湄公河干流长途洄游，一生跨越泰国、老挝、柬埔寨三国水域，跨境洄游通道是其存续的关键。', habitat: ['湄公河干流深水区', '洞里萨湖及湖周河网'], role: '长距离洄游鱼类，对洄游通道阻断十分敏感，是河流连通性的代表性物种。' },
@@ -333,7 +333,7 @@ window.SPECIES_DATA = {
       }
     },
     {
-      id: 'tiger', group: 'mammal', iucn: 'EN', sci: 'Panthera tigris corbetti', img: '',
+      id: 'tiger', group: 'mammal', iucn: 'EN', sci: 'Panthera tigris corbetti', img: 'img/tiger.jpg',
       reach: ['north', 'mid'],
       l10n: {
         zh: { name: '印支虎', desc: '野外现存数量估计不足 400 只，主要分布于泰国西部与缅甸；越南、柬埔寨及中国云南南部的历史分布区已多年无确证野外记录。它的处境说明：跨境栖息地一旦破碎，顶级捕食者最先消失。', habitat: ['常绿与落叶混交林', '山地森林'], role: '顶级捕食者，通过调控食草动物数量维持森林食物网稳定。' },
@@ -346,7 +346,7 @@ window.SPECIES_DATA = {
       }
     },
     {
-      id: 'openbill', group: 'bird', iucn: 'LC', sci: 'Anastomus oscitans', img: '',
+      id: 'openbill', group: 'bird', iucn: 'LC', sci: 'Anastomus oscitans', img: 'img/openbill.jpg',
       reach: ['yun', 'mid', 'lower', 'delta'],
       l10n: {
         zh: { name: '钳嘴鹳', desc: '广布南亚至东南亚的湿地涉禽。冬季常见于中国云南南部湿地，夏季回到中南半岛繁殖——同一批鸟随季节往返于各国之间，是“候鸟无国界”的日常例证。', habitat: ['稻田与浅水湿地', '河漫滩'], role: '以淡水螺类等底栖动物为食，调节湿地底栖动物数量，是农田—湿地健康的常见指示鸟种。' },
@@ -359,7 +359,7 @@ window.SPECIES_DATA = {
       }
     },
     {
-      id: 'parashorea', group: 'plant', iucn: 'EN', sci: 'Parashorea chinensis', img: '',
+      id: 'parashorea', group: 'plant', iucn: 'EN', sci: 'Parashorea chinensis', img: 'img/parashorea.jpg',
       reach: ['yun'],
       l10n: {
         zh: { name: '望天树', desc: '龙脑香科高大乔木，中国云南南部热带雨林的标志树种，主干挺拔高可达 60—80 米，人称“雨林巨人”。产西双版纳至老挝北部的沟谷雨林，是中老跨境雨林的建群种之一。', habitat: ['热带雨林沟谷', '石灰岩山地雨林'], role: '雨林上层优势种，为附生植物、藤本与树栖动物提供立体栖息层，维系林冠的完整与连通。' },
@@ -372,7 +372,7 @@ window.SPECIES_DATA = {
       }
     },
     {
-      id: 'teak', group: 'plant', iucn: 'EN', sci: 'Tectona grandis', img: '',
+      id: 'teak', group: 'plant', iucn: 'EN', sci: 'Tectona grandis', img: 'img/teak.jpg',
       reach: ['north', 'mid'],
       l10n: {
         zh: { name: '柚木', desc: '唇形科大乔木，木材被誉为“万木之王”，是东南亚热带季雨林的重要经济与生态树种。天然分布于泰国、老挝、缅甸北部等地，属澜湄流域代表性的跨境用材树种。', habitat: ['热带季雨林', '山地落叶林'], role: '凋落叶归还土壤养分，成熟林为多种动物提供栖息，是季雨林恢复与可持续经营的关键树种。' },
@@ -385,7 +385,7 @@ window.SPECIES_DATA = {
       }
     },
     {
-      id: 'rosewood', group: 'plant', iucn: 'CR', sci: 'Dalbergia cochinchinensis', img: '',
+      id: 'rosewood', group: 'plant', iucn: 'CR', sci: 'Dalbergia cochinchinensis', img: 'img/rosewood.jpg',
       reach: ['mid', 'lower', 'delta'],
       l10n: {
         zh: { name: '交趾黄檀', desc: '豆科名贵硬木，俗称“大红酸枝”“暹罗红木”，是制作高端红木家具的珍稀树种。天然分布于泰国、老挝、柬埔寨、越南的低地森林，因高强度采伐与栖息地丧失，种群急剧下降。', habitat: ['低地常绿与半落叶林', '河谷次生林'], role: '豆科乔木可固氮肥土，其树冠与荚果为林下生物提供食物与庇护。' },
@@ -398,7 +398,7 @@ window.SPECIES_DATA = {
       }
     },
     {
-      id: 'dipterocarp', group: 'plant', iucn: 'VU', sci: 'Dipterocarpus alatus', img: '',
+      id: 'dipterocarp', group: 'plant', iucn: 'VU', sci: 'Dipterocarpus alatus', img: 'img/dipterocarp.jpg',
       reach: ['north', 'mid', 'lower'],
       l10n: {
         zh: { name: '大花龙脑香', desc: '龙脑香科高大常绿乔木，泰国、老挝、柬埔寨、越南低地雨林的常见优势种，树皮可产树脂，果实具两枚长翅，是东南亚雨林的重要建群树种。', habitat: ['低地常绿雨林', '河岸林'], role: '雨林冠层建群种，树脂与果实滋养多种昆虫和动物，是维持雨林结构与养分循环的关键树种。' },
@@ -411,7 +411,7 @@ window.SPECIES_DATA = {
       }
     },
     {
-      id: 'mangrove', group: 'plant', iucn: 'LC', sci: 'Avicennia marina', img: '',
+      id: 'mangrove', group: 'plant', iucn: 'LC', sci: 'Avicennia marina', img: 'img/mangrove.jpg',
       reach: ['delta'],
       l10n: {
         zh: { name: '白骨壤', desc: '红树林先锋树种，耐盐耐浸，气生根发达，广泛分布于潮间带滩涂，是湄公河三角洲等河口海岸红树林的重要组成，也是红树科中分布最广者之一。', habitat: ['潮间带滩涂', '河口盐沼'], role: '固岸护堤、防风消浪，落叶为底栖生物与鱼虾提供食物，是海岸湿地碳汇与生态屏障的重要组成部分。' },

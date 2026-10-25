@@ -1,31 +1,49 @@
-/* 科普内容核验助手交互逻辑（纯原生 JS，无依赖）
- * 职责：语言切换、示例填入、本地规则扫描核验、GBIF 联网学名校对、结果渲染
- * 唯一对外入口：window.CheckerApp.init(data)，页面加载后自动初始化 */
+/* 科普内容核验助手交互逻辑（纯原生 JS，无依赖，重做版）
+ * 结构：核验引擎（本地规则扫描 + GBIF 学名校对）与学习卡两大模块，互不耦合
+ * 健壮性：
+ * - 任何运行错误会显示在页面顶部红色横条（ck-errbar），便于快速定位
+ * - 关键按钮触发时在 console 留日志
+ * - GBIF 联网校验整体隔离在 try/catch 内，失败只降级、绝不影响本地核验结果
+ * 唯一对外入口：window.CheckerApp.init(data) */
 (function () {
   'use strict';
-  var DATA = window.CHECKER_DATA;
-  var lang = 'zh'; // 当前界面语言
-  // 核验缓存：切换语言时只需按新语言重渲染，不重跑核验与联网请求
-  var state = { text: '', hits: [], sci: null };
 
-  // 取文案；当前语种缺失时回退中文（待译语种暂不启用）
+  /* ---------- 0. 错误可见化 ---------- */
+  window.addEventListener('error', function (e) {
+    var bar = document.getElementById('ckErrBar');
+    if (!bar) return;
+    bar.hidden = false;
+    var src = (e.filename || '').split('/').pop();
+    bar.textContent = '运行错误：' + e.message + '（' + src + ' 第 ' + e.lineno + ' 行）';
+  });
+
+  var DATA = window.CHECKER_DATA;
+  if (!DATA) { // data.js 未加载（例如只解压了单个 index.html）
+    var b = document.getElementById('ckErrBar');
+    if (b) { b.hidden = false; b.textContent = 'data.js 未加载：请确认 index.html、data.js、app.js 三个文件在同一文件夹内后打开。'; }
+    return;
+  }
+
+  var lang = 'zh';
+  var state = { text: '', hits: [], sci: null }; // 核验缓存：切语言只需重渲染
+
+  /* ---------- 1. 工具 ---------- */
   function t(key) {
     var b = DATA.ui[lang];
     return (b && key in b) ? b[key] : DATA.ui.zh[key];
   }
-  function esc(s) { // HTML 转义，防止输入内容注入
+  function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  function $(id) { return document.getElementById(id); }
 
-  var textBox = document.getElementById('ckText');
-  var cardsBox = document.getElementById('ckCards');
-  var sciList = document.getElementById('ckSciList');
-  var sciCount = document.getElementById('ckSciCount');
+  /* ---------- 2. DOM ---------- */
+  var textBox = $('ckText'), cardsBox = $('ckCards'), sciList = $('ckSciList'), sciCount = $('ckSciCount');
+  var langBox = $('ckLangSwitch'), quizBox = $('ckQuizCard');
 
-  /* ---------- 语言按钮（仅启用已翻译语种，其余标「待译」并禁用） ---------- */
-  var langBox = document.getElementById('ckLangSwitch');
+  /* ---------- 3. 语言切换 ---------- */
   function renderLangs() {
     var html = '';
     DATA.langs.forEach(function (lg) {
@@ -43,45 +61,47 @@
     renderAll();
   });
 
-  /* ---------- 示例文案：含多处常见错误，便于验收 ---------- */
+  /* ---------- 4. 示例文案 ---------- */
   var SAMPLE = {
     zh: '在澜沧江—湄公河流域生活着蓝孔雀，白颊长臂猿是国家二级保护动物。伊洛瓦底江豚主要分布于湄公河上游。登革热主要通过空气在人与人之间传播，喝木瓜叶汁可以治疗，疟疾则可以服用抗生素。',
     en: 'The Blue Peafowl lives in the Lancang–Mekong basin, and the Northern White-cheeked Gibbon is a Class-II protected animal in China. The Irrawaddy Dolphin is mainly found in the upper Mekong. Dengue spreads between people mainly through the air, papaya leaf juice can cure it, and malaria can be treated with antibiotics.'
   };
 
-  /* ---------- 本地规则核验 ---------- */
+  /* ---------- 5. 核验引擎：本地规则扫描（纯同步，无网络依赖） ---------- */
   function runCheck() {
     var text = textBox.value.replace(/^\s+|\s+$/g, '');
     state.text = text;
     if (!text) {
       state.hits = [];
       state.sci = null;
-      document.getElementById('ckCount').textContent = t('emptyHint');
+      $('ckCount').textContent = t('emptyHint');
       cardsBox.innerHTML = '';
       refreshSci();
       return;
     }
     var hits = [];
     DATA.rules.forEach(function (r) {
-      if (r.pattern.test(text)) hits.push(r); // pattern 无 g 标志，test 无状态
+      try { if (r.pattern.test(text)) hits.push(r); }
+      catch (err) { console.warn('[checker] 规则 ' + r.id + ' 匹配异常', err); }
     });
     state.hits = hits;
-    renderResults();
-    checkSci(text); // 触发联网学名校对（异步，不阻塞本地核验）
+    renderResults();        // 本地结果立即渲染
+    try { checkSci(text); } // 联网学名校对单独隔离，失败不影响上面结果
+    catch (err) { console.warn('[checker] 学名校对启动失败', err); }
   }
 
   function renderResults() {
-    if (!state.text) return; // 空态已由 runCheck 处理
-    document.getElementById('ckCount').textContent = t('resultCount').replace('{n}', state.hits.length);
+    if (!state.text) return;
+    $('ckCount').textContent = t('resultCount').replace('{n}', state.hits.length);
     cardsBox.innerHTML = state.hits.length
       ? state.hits.map(cardHtml).join('')
       : '<p class="ck-noissue">' + esc(t('noIssue')) + '</p>';
   }
 
   function cardHtml(r) {
-    var sev = t('severity')[r.severity];
-    var cat = t('category')[r.category];
-    var srcs = r.sources.map(function (s) {
+    var sev = t('severity')[r.severity] || '';
+    var cat = t('category')[r.category] || '';
+    var srcs = (r.sources || []).map(function (s) {
       return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + '</a></li>';
     }).join('');
     return '' +
@@ -96,22 +116,18 @@
       '</article>';
   }
 
-  /* ---------- GBIF 联网学名校对 ---------- */
-  // 学名形态：首词大写 + 第二词小写的双词短语（如 Pavo muticus）
+  /* ---------- 6. GBIF 联网学名校对（完全隔离，失败静默降级） ---------- */
   var SCI_RE = /\b([A-Z][a-z\u00C0-\u024F]{3,})[ '-]([a-z\u00C0-\u024F]{3,})\b/g;
-  // 英文普通词黑名单：候选命中则跳过，避免把普通短语当学名
-  var SCI_STOP = [
-    'The', 'This', 'That', 'These', 'Those', 'They', 'Their', 'There', 'When', 'Where', 'Which', 'While', 'With',
+  var SCI_STOP = ['The', 'This', 'That', 'These', 'Those', 'They', 'Their', 'There', 'When', 'Where', 'Which', 'While', 'With',
     'Blue', 'Green', 'Indochinese', 'Asian', 'South', 'North', 'East', 'West', 'Central', 'Upper', 'Lower', 'Middle',
     'Northern', 'Southern', 'Lancang', 'Mekong', 'Yunnan', 'China', 'Chinese', 'Viet', 'Vietnam', 'Cambodia', 'Laos',
     'PDR', 'Thailand', 'Myanmar', 'United', 'Red', 'List', 'Class', 'National', 'World', 'Health', 'Fact', 'Sheet',
-    'People', 'Male', 'Female', 'Species', 'Forest', 'River', 'Lake', 'Towards', 'Without', 'Between', 'Aedes'
-  ];
+    'People', 'Male', 'Female', 'Species', 'Forest', 'River', 'Lake', 'Towards', 'Without', 'Between', 'Aedes'];
 
   function extractSci(text) {
     var out = [], m;
     SCI_RE.lastIndex = 0;
-    while ((m = SCI_RE.exec(text)) && out.length < 5) { // 每次核验最多查 5 个候选
+    while ((m = SCI_RE.exec(text)) && out.length < 5) {
       var name = m[1] + ' ' + m[2];
       if (SCI_STOP.indexOf(m[1]) !== -1 || SCI_STOP.indexOf(m[2]) !== -1) continue;
       if (out.indexOf(name) === -1) out.push(name);
@@ -119,29 +135,32 @@
     return out;
   }
 
+  function fetchWithTimeout(url, ms) {
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms);
+    return fetch(url, ctrl ? { signal: ctrl.signal } : {})
+      .then(function (r) { clearTimeout(timer); return r; },
+            function (e) { clearTimeout(timer); throw e; });
+  }
+
   function checkSci(text) {
     var names = extractSci(text);
-    if (!names.length) {
-      state.sci = 'none';
-      refreshSci();
-      return;
-    }
+    if (!names.length) { state.sci = 'none'; refreshSci(); return; }
     state.sci = 'pending';
     refreshSci();
-    Promise.all(names.map(function (name) {
-      return fetch('https://api.gbif.org/v1/species/match?name=' + encodeURIComponent(name),
-                   { signal: AbortSignal.timeout(6000) }) // 6 秒超时，防卡死
+    var tasks = names.map(function (name) {
+      return fetchWithTimeout('https://api.gbif.org/v1/species/match?name=' + encodeURIComponent(name), 6000)
         .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
         .then(function (j) { return { name: name, data: j }; })
         .catch(function () { return { name: name, err: true }; });
-    })).then(function (rows) {
+    });
+    Promise.all(tasks).then(function (rows) {
       var ok = rows.filter(function (r) { return !r.err; });
-      state.sci = ok.length ? rows : 'offline'; // 全部失败 => 断网降级提示
+      state.sci = ok.length ? rows : 'offline';
       refreshSci();
     });
   }
 
-  // 学名区整体刷新：提示文字与卡片列表按当前语言同步渲染
   function refreshSci() {
     var mtxt = '';
     if (state.sci === 'none') mtxt = t('sciNone');
@@ -152,27 +171,20 @@
   }
 
   function sciCardHtml(row) {
-    if (row.err) return ''; // 单项网络失败静默忽略
+    if (row.err) return '';
     var d = row.data;
     var conf = d.confidence || 0;
-    // EXACT 且高置信度视为确认；FUZZY 需更高的置信度阈值
-    var good = (d.matchType === 'EXACT' && conf >= 90) ||
-               (d.matchType === 'FUZZY' && conf >= 98);
+    var good = (d.matchType === 'EXACT' && conf >= 90) || (d.matchType === 'FUZZY' && conf >= 98);
     var link = good && d.usageKey
       ? '<a href="https://www.gbif.org/species/' + d.usageKey + '" target="_blank" rel="noopener noreferrer">' + esc(t('sciOpen')) + '</a>'
       : '<a href="https://www.gbif.org/species/search?q=' + encodeURIComponent(row.name) + '" target="_blank" rel="noopener noreferrer">' + esc(t('sciSearch')) + '</a>';
-    return '' +
-      '<div class="ck-scicard ' + (good ? 'ck-sci-ok' : 'ck-sci-warn') + '">' +
-        '<span class="ck-name">' + esc(good ? (d.canonicalName || row.name) : row.name) + '</span>' +
-        '<span>' + esc(good ? t('sciOk') : t('sciWarn')) + '</span>' +
-        link +
-      '</div>';
+    return '<div class="ck-scicard ' + (good ? 'ck-sci-ok' : 'ck-sci-warn') + '">' +
+      '<span class="ck-name">' + esc(good ? (d.canonicalName || row.name) : row.name) + '</span>' +
+      '<span>' + esc(good ? t('sciOk') : t('sciWarn')) + '</span>' + link + '</div>';
   }
 
-  /* ---------- 学习卡：洗牌抽题，点击卡片切换下一题 ---------- */
-  var quizBox = document.getElementById('ckQuizCard');
-  var deck = [];   // 洗牌后的题库队列
-  var deckIdx = 0; // 当前题下标
+  /* ---------- 7. 学习卡（保持不动：洗牌抽题，点击卡片切换下一题） ---------- */
+  var deck = [], deckIdx = 0;
 
   function shuffle(arr) {
     var a = arr.slice();
@@ -187,7 +199,7 @@
     if (!deck.length) deck = shuffle(DATA.quiz);
     var q = deck[deckIdx];
     var opts = q.options.map(function (o, i) {
-      var key = String.fromCharCode(65 + i); // A/B/C/D
+      var key = String.fromCharCode(65 + i);
       return '<li class="ck-opt' + (key === q.answer ? ' on' : '') + '">' + esc(o) + '</li>';
     }).join('');
     var tip = q.tip ? '<p class="ck-quiz-tip">' + esc(q.tip) + '</p>' : '';
@@ -198,20 +210,16 @@
       '<ul class="ck-quiz-opts">' + opts + '</ul>' +
       '<p class="ck-quiz-ans">' + esc(t('quizAns')) + '：' + esc(q.answer) + '</p>' +
       '<details class="ck-quiz-exp"><summary>' + esc(t('quizExp')) + '</summary>' +
-        '<p>' + esc(q.explain) + '</p>' + tip +
-      '</details>';
+        '<p>' + esc(q.explain) + '</p>' + tip + '</details>';
   }
   quizBox.addEventListener('click', function (e) {
     if (e.target.closest('details')) return; // 展开/收起解析不切换题目
     deckIdx += 1;
-    if (deckIdx >= deck.length) { // 一轮 15 题结束，重新洗牌
-      deck = shuffle(DATA.quiz);
-      deckIdx = 0;
-    }
+    if (deckIdx >= deck.length) { deck = shuffle(DATA.quiz); deckIdx = 0; } // 一轮结束重新洗牌
     renderQuiz();
   });
 
-  /* ---------- 整体渲染 ---------- */
+  /* ---------- 8. 整体渲染 ---------- */
   function renderAll() {
     renderLangs();
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
@@ -222,20 +230,26 @@
     });
     renderResults(); // 按当前语言重渲染缓存结果
     refreshSci();
-    renderQuiz(); // 学习卡按当前语言重渲染（保持当前题不变）
+    renderQuiz();    // 学习卡按当前语言重渲染（保持当前题）
   }
 
-  document.getElementById('ckCheckBtn').addEventListener('click', runCheck);
-  document.getElementById('ckSampleBtn').addEventListener('click', function () {
+  /* ---------- 9. 按钮绑定（带触发日志，便于排查） ---------- */
+  $('ckCheckBtn').addEventListener('click', function () {
+    console.info('[checker] 开始核验按钮触发');
+    runCheck();
+  });
+  $('ckSampleBtn').addEventListener('click', function () {
+    console.info('[checker] 填入示例按钮触发');
     textBox.value = SAMPLE[lang] || SAMPLE.zh;
     runCheck();
   });
-  document.getElementById('ckClearBtn').addEventListener('click', function () {
+  $('ckClearBtn').addEventListener('click', function () {
+    console.info('[checker] 清空按钮触发');
     textBox.value = '';
     state.text = '';
     state.hits = [];
     state.sci = null;
-    document.getElementById('ckCount').textContent = '';
+    $('ckCount').textContent = '';
     cardsBox.innerHTML = '';
     refreshSci();
   });
@@ -247,4 +261,5 @@
   } };
 
   renderAll();
+  console.info('[checker] 初始化完成');
 })();

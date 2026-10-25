@@ -1,6 +1,12 @@
 /* 科普内容核验助手样式（类名统一 ck- 前缀，纯本地资源） */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
+/* ---------- 错误可见化横条（运行报错时显示） ---------- */
+.ck-errbar {
+  background: #c0392b; color: #fff; padding: 8px 16px; font-size: 13px;
+  text-align: center; word-break: break-all;
+}
+
 body {
   font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
   background: #f4f7f4;
@@ -84,9 +90,10 @@ body {
   background: #fff; border: 1px solid #dfe9e2; border-radius: 12px;
   padding: 18px 20px; cursor: pointer; user-select: none;
   box-shadow: 0 2px 10px rgba(28,93,67,.06);
-  transition: box-shadow .15s, transform .15s;
+  transition: box-shadow .15s;
 }
-.ck-quiz-card:hover { box-shadow: 0 4px 16px rgba(28,93,67,.14); transform: translateY(-2px); }
+.ck-quiz-card:hover { box-shadow: 0 4px 16px rgba(28,93,67,.14); }
+/* 注意：卡片禁用 hover 位移，防止按下/松开间元素移动导致 click 事件丢失 */
 .ck-quiz-badge {
   display: inline-block; background: #eef3ef; color: #3c5b4c;
   border: 1px solid #d5e2da; border-radius: 12px; font-size: 12px; padding: 2px 10px;

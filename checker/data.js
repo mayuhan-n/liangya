@@ -14,11 +14,11 @@ window.CHECKER_DATA = {
   langs: [
     { code: 'zh', label: '中文',       enabled: true },
     { code: 'en', label: 'English',   enabled: true },
-    { code: 'lo', label: 'ລາວ',       enabled: false },
-    { code: 'th', label: 'ไทย',       enabled: false },
-    { code: 'my', label: 'မြန်မာ',     enabled: false },
-    { code: 'km', label: 'ខ្មែរ',      enabled: false },
-    { code: 'vi', label: 'Tiếng Việt', enabled: false }
+    { code: 'lo', label: 'ລາວ',       enabled: true }, /* 老挝语 */
+    { code: 'th', label: 'ไทย',       enabled: true }, /* 泰语 */
+    { code: 'my', label: 'မြန်မာ',     enabled: true }, /* 缅甸语 */
+    { code: 'km', label: 'ខ្មែរ',      enabled: true }, /* 柬埔寨语 */
+    { code: 'vi', label: 'Tiếng Việt', enabled: true }  /* 越南语 */
   ],
   ui: {
     zh: {
@@ -33,7 +33,7 @@ window.CHECKER_DATA = {
       noIssue: '未发现已知风险条目。本工具仅覆盖内置规则，建议仍对照权威来源复核。',
       emptyHint: '请先粘贴需要核验的内容。',
       severity: { error: '事实存疑', warning: '存疑提醒', info: '补充提示' },
-      category: { species: '物种', health: '健康', taxonomy: '分类 · 学名' },
+      category: { species: '物种', health: '健康', taxonomy: '分类 · 学名', med: '用药安全', food: '食品安全', agri: '农产品安全' },
       fixLabel: '正确表述建议', sourceLabel: '权威来源',
       sciTitle: '学名校对（GBIF 联网）',
       sciNone: '未在文本中检测到疑似拉丁学名。',
@@ -63,7 +63,7 @@ window.CHECKER_DATA = {
       noIssue: 'No known risk items were found. This tool only covers its built-in rules; please still verify against authoritative sources.',
       emptyHint: 'Please paste some text to check first.',
       severity: { error: 'Fact check', warning: 'Caution', info: 'Note' },
-      category: { species: 'Species', health: 'Health', taxonomy: 'Taxonomy & name' },
+      category: { species: 'Species', health: 'Health', taxonomy: 'Taxonomy & name', med: 'Medication safety', food: 'Food safety', agri: 'Farm produce safety' },
       fixLabel: 'Suggested correction', sourceLabel: 'Authoritative sources',
       sciTitle: 'Scientific names (live GBIF check)',
       sciNone: 'No suspected Latin scientific names were detected.',
@@ -80,8 +80,159 @@ window.CHECKER_DATA = {
       quizAns: 'Correct answer', quizExp: 'View explanation',
       quizProgress: 'Question {cur} / {total}',
       quizCat: { med: 'Medication safety', food: 'Food safety', agri: 'Farm produce safety' }
+    },
+    /* lo / th / my / km / vi：界面文案（最佳努力译文，正式发布前建议由母语者复核）；
+       核验规则与学习卡的内容文本仍为中英双语，缺失时自动回退中文 */
+    lo: {
+      brand: 'ຜູ້ກວດສອບຄວາມຮູ້ລ້ານຊ້າງ–ແມ່ຂອງ',
+      langLabel: 'ພາສາ', langSoon: 'ຈະມີໄວໆນີ້',
+      heroTitle: 'ກ່ອນເຜີຍແຜ່ ກວດຂໍ້ເທັດຈິງເສຍກ່ອນ',
+      heroSub: 'ວາງບົດຄວາມວິທະຍາສາດ ຫຼື ສຸຂະພາບທີ່ຈະເຜີຍແຜ່; ເຄື່ອງມືນີ້ຈະທຽບກັບ IUCN, GBIF, WHO, ສູນຄວບຄຸມພະຍາດຈີນ ແລະ ແຫຼ່ງທີ່ເຊື່ອຖືໄດ້, ໝາຍຈຸດທີ່ໜ້າສົງໄສເປັນຂໍ້ໆ ພ້ອມລິ້ງແຫຼ່ງທີ່ມາ.',
+      inputLabel: 'ເນື້ອຫາທີ່ຈະກວດສອບ',
+      placeholder: 'ວາງບົດຄວາມວິທະຍາສາດ / ສຸຂະພາບ ທີ່ຕ້ອງການກວດສອບຢູ່ນີ້…',
+      checkBtn: 'ເລີ່ມກວດສອບ', sampleBtn: 'ໃສ່ຕົວຢ່າງ', clearBtn: 'ລ້າງ',
+      resultTitle: 'ຜົນການກວດສອບ', resultCount: 'ພົບ {n} ຂໍ້ເຕືອນຄວາມສ່ຽງ',
+      noIssue: 'ບໍ່ພົບຂໍ້ສ່ຽງທີ່ຮູ້ຈັກ. ເຄື່ອງມືນີ້ກວມເອົາສະເພາະກົດພາຍໃນ; ຄວນທຽບກັບແຫຼ່ງທີ່ເຊື່ອຖືໄດ້ອີກເທື່ອ.',
+      emptyHint: 'ກະລຸນາວາງເນື້ອຫາກ່ອນ.',
+      severity: { error: 'ຂໍ້ເທັດຈິງໜ້າສົງໄສ', warning: 'ຄຳເຕືອນ', info: 'ຂໍ້ມູນເພີ່ມ' },
+      category: { species: 'ຊະນິດພັນ', health: 'ສຸຂະພາບ', taxonomy: 'ອະນຸກົມວິທານ · ຊື່ວິທະຍາສາດ', med: 'ຄວາມປອດໄພດ້ານຢາ', food: 'ຄວາມປອດໄພດ້ານອາຫານ', agri: 'ຄວາມປອດໄພຜົນຜະລິດກະສິກຳ' },
+      fixLabel: 'ຂໍ້ແນະນຳການແກ້ໄຂ', sourceLabel: 'ແຫຼ່ງທີ່ເຊື່ອຖືໄດ້',
+      sciTitle: 'ກວດຊື່ວິທະຍາສາດ (GBIF ອອນລາຍ)',
+      sciNone: 'ບໍ່ພົບຊື່ລາຕິນທີ່ໜ້າສົງໄສໃນຂໍ້ຄວາມ.',
+      sciPending: 'ກຳລັງກວດຊື່ອອນລາຍ…',
+      sciOffline: 'ການກວດຊື່ອອນລາຍບໍ່ສາມາດໃຊ້ໄດ້, ຂ້າມ (ການກວດພາຍໃນບໍ່ກະທົບ).',
+      sciOk: 'ຢືນຢັນແລ້ວໃນລະບົບ GBIF backbone.',
+      sciWarn: 'ບໍ່ພົບວ່າເປັນຊື່ທີ່ຖືກຕ້ອງໃນ GBIF — ກະລຸນາກວດການສະກົດ.',
+      sciOpen: 'ເປີດໜ້າຊະນິດພັນ', sciSearch: 'ຄົ້ນຫາໃນ GBIF',
+      quizTitle: 'ຄຳຖາມແບບສຸ່ມ · ບັດຮຽນຮູ້',
+      quizHint: 'ຄຳຖາມຈາກຄວາມຮູ້ສຸຂະພາບ ແລະ ຄວາມປອດໄພປະຈຳວັນໃນຊົນນະບົດລ້ານຊ້າງ–ແມ່ຂອງ. ກົດບັດເພື່ອຂໍ້ຕໍ່ໄປ; ເປີດ «ຄຳອະທິບາຍ» ເພື່ອຮຽນຮູ້ເພີ່ມເຕີມ.',
+      quizAns: 'ຄຳຕອບທີ່ຖືກ', quizExp: 'ເບິ່ງຄຳອະທິບາຍ',
+      quizProgress: 'ຂໍ້ທີ {cur} / {total}',
+      quizCat: { med: 'ຄວາມປອດໄພດ້ານຢາ', food: 'ຄວາມປອດໄພດ້ານອາຫານ', agri: 'ຄວາມປອດໄພຜົນຜະລິດກະສິກຳ' },
+      disclaimer: 'ຂໍ້ຈຳກັດຄວາມຮັບຜິດຊອບ: ເຄື່ອງມືນີ້ໃຫ້ພຽງຄຳເຕືອນຄວາມຖືກຕ້ອງ ແລະ ການຊີ້ແຫຼ່ງ, ບໍ່ແມ່ນຄຳແນະນຳທາງການແພດ. ສຳລັບບັນຫາສຸຂະພາບ ກະລຸນາປຶກສາຜູ້ຊ່ຽວຊານ.',
+      footnote: 'ກົດການກວດສອບຮຽບຮຽງຈາກ IUCN Red List, GBIF, WHO ແລະ ສູນຄວບຄຸມພະຍາດຈີນ.',
+      updated: 'ເນື້ອຫາອັບເດດ ຕຸລາ 2026'
+    },
+    th: {
+      brand: 'ผู้ตรวจสอบข้อเท็จจริงล้านช้าง–โขง',
+      langLabel: 'ภาษา', langSoon: 'เร็ว ๆ นี้',
+      heroTitle: 'ผ่านด่านข้อเท็จจริงก่อนเผยแพร่',
+      heroSub: 'วางข้อความวิทยาศาสตร์หรือสุขภาพที่เตรียมเผยแพร่ เครื่องมือนี้จะเทียบกับ IUCN, GBIF, WHO, CDC จีน และแหล่งอ้างอิงที่เชื่อถือได้ ระบุจุดที่น่าสงสัยทีละข้อพร้อมลิงก์ที่มา',
+      inputLabel: 'เนื้อหาที่จะตรวจสอบ',
+      placeholder: 'วางข้อความวิทยาศาสตร์/สุขภาพที่ต้องการตรวจสอบตรงนี้…',
+      checkBtn: 'เริ่มตรวจสอบ', sampleBtn: 'ใส่ตัวอย่าง', clearBtn: 'ล้าง',
+      resultTitle: 'ผลการตรวจสอบ', resultCount: 'พบคำเตือนความเสี่ยง {n} รายการ',
+      noIssue: 'ไม่พบรายการเสี่ยงที่รู้จัก เครื่องมือนี้ครอบคลุมเฉพาะกฎภายใน แนะนำให้เทียบกับแหล่งอ้างอิงที่เชื่อถือได้อีกครั้ง',
+      emptyHint: 'กรุณาวางเนื้อหาก่อน',
+      severity: { error: 'ข้อเท็จจริงน่าสงสัย', warning: 'ข้อควรระวัง', info: 'ข้อมูลเพิ่มเติม' },
+      category: { species: 'ชนิดพันธุ์', health: 'สุขภาพ', taxonomy: 'อนุกรมวิธาน · ชื่อวิทยาศาสตร์', med: 'ความปลอดภัยด้านยา', food: 'ความปลอดภัยด้านอาหาร', agri: 'ความปลอดภัยสินค้าเกษตร' },
+      fixLabel: 'ข้อเสนอแนะการแก้ไข', sourceLabel: 'แหล่งอ้างอิงที่เชื่อถือได้',
+      sciTitle: 'ตรวจชื่อวิทยาศาสตร์ (GBIF ออนไลน์)',
+      sciNone: 'ไม่พบชื่อละตินที่น่าสงสัยในข้อความ',
+      sciPending: 'กำลังตรวจชื่อออนไลน์…',
+      sciOffline: 'การตรวจชื่อออนไลน์ใช้ไม่ได้ ข้ามไป (การตรวจภายในไม่ได้รับผลกระทบ)',
+      sciOk: 'ยืนยันแล้วในระบบ GBIF backbone',
+      sciWarn: 'ไม่พบว่าเป็นชื่อที่ถูกต้องใน GBIF — โปรดตรวจการสะกด',
+      sciOpen: 'เปิดหน้าชนิดพันธุ์', sciSearch: 'ค้นหาใน GBIF',
+      quizTitle: 'สุ่มคำถาม · บัตรเรียนรู้',
+      quizHint: 'คำถามจากความรู้สุขภาพและความปลอดภัยในชีวิตชนบทลุ่มน้ำล้านช้าง–โขง คลิกบัตรเพื่อข้อถัดไป เปิด "คำอธิบาย" เพื่อเรียนรู้เพิ่มเติม',
+      quizAns: 'คำตอบที่ถูกต้อง', quizExp: 'ดูคำอธิบาย',
+      quizProgress: 'ข้อที่ {cur} / {total}',
+      quizCat: { med: 'ความปลอดภัยด้านยา', food: 'ความปลอดภัยด้านอาหาร', agri: 'ความปลอดภัยสินค้าเกษตร' },
+      disclaimer: 'ข้อจำกัดความรับผิดชอบ: เครื่องมือนี้ให้เฉพาะคำเตือนความแม่นยำและแหล่งอ้างอิง ไม่ใช่คำแนะนำทางการแพทย์ หากเกี่ยวกับสุขภาพ โปรดปรึกษาบุคลากรทางการแพทย์',
+      footnote: 'กฎตรวจสอบรวบรวมจาก IUCN Red List, GBIF, WHO และ CDC จีน',
+      updated: 'อัปเดตเนื้อหา ตุลาคม 2026'
+    },
+    my: {
+      brand: 'လန်ချန်း–မဲခေါင် အချက်အလက်စစ်ဆေးသူ',
+      langLabel: 'ဘာသာစကား', langSoon: 'မကြာမီလာမည်',
+      heroTitle: 'မထုတ်ပြန်မီ အချက်အလက်ကို စစ်ဆေးပါ',
+      heroSub: 'ထုတ်ပြန်မည့် သိပ္ပံ သို့မဟုတ် ကျန်းမာရေးစာသားကို ကူးထည့်ပါ; IUCN, GBIF, WHO, တရုတ် CDC စသည့် ယုံကြည်ရသော ရင်းမြစ်များနှင့် နှိုင်းယှဉ်ကာ သံသယဖြစ်ဖွယ်အချက်များကို ရင်းမြစ်လင့်ခ်များနှင့်အတူ ဖော်ပြပေးပါမည်။',
+      inputLabel: 'စစ်ဆေးရန် စာသား',
+      placeholder: 'စစ်ဆေးလိုသော သိပ္ပံ / ကျန်းမာရေးစာသားကို ဤနေရာတွင် ကူးထည့်ပါ…',
+      checkBtn: 'စစ်ဆေးမည်', sampleBtn: 'နမူနာထည့်ရန်', clearBtn: 'ရှင်းရန်',
+      resultTitle: 'ရလဒ်', resultCount: 'အန္တရာယ်သတိပေးချက် {n} ခု တွေ့ရှိ',
+      noIssue: 'သိထားသော အန္တရာယ်အချက်များ မတွေ့ပါ။ ဤကိရိယာသည် ထည့်သွင်းထားသော စည်းမျဉ်းများကိုသာ စစ်ဆေးသည်; ယုံကြည်ရသော ရင်းမြစ်များနှင့် ထပ်မံနှိုင်းယှဉ်ရန် အကြံပြုပါသည်။',
+      emptyHint: 'စစ်ဆေးရန် စာသားကို ဦးစွာထည့်ပါ။',
+      severity: { error: 'အချက်အလက် သံသယ', warning: 'သတိပေးချက်', info: 'ထပ်ဆောင်းအျက်' },
+      category: { species: 'မျိုးစိတ်', health: 'ကျန်းမာရေး', taxonomy: 'အမျိုးအစားခွဲ · သိပ္ပံအမည်', med: 'ဆေးဝါးဘေးကင်းရေး', food: 'အစားအစာဘေးကင်းရေး', agri: 'လယ်ယာထွက်ကုန်ဘေးကင်းရေး' },
+      fixLabel: 'ပြင်ဆင်ရန် အကြံပြုချက်', sourceLabel: 'ယုံကြည်ရသော ရင်းမြစ်များ',
+      sciTitle: 'သိပ္ပံအမည် စစ်ဆေးခြင်း (GBIF အွန်လိုင်း)',
+      sciNone: 'သံသယဖြစ်ဖွယ် လက်တင်သိပ္ပံအမည်များကို မတွေ့ပါ။',
+      sciPending: 'အမည်များကို အွန်လိုင်းတွင် စစ်ဆေးနေသည်…',
+      sciOffline: 'အွန်လိုင်းအည်စစ်ဆေးမှု မရနိုင်ပါ၊ ကျော်သွားသည် (ဒေသတွင်းစစ်ဆေးမှု မထိခိုက်)။',
+      sciOk: 'GBIF backbone တွင် အတည်ပြုပြီးဖြစ်သည်။',
+      sciWarn: 'GBIF တွင် မှန်ကန်သောအမည်အဖြစ် မတွေ့ရ — စာလုံးပေါင်းကို စစ်ဆေးပါ။',
+      sciOpen: 'မျိုးစိတ်စာမျက်နှာ ဖွင့်ရန်', sciSearch: 'GBIF တွင် ရှာရန်',
+      quizTitle: 'ကျပန်းမေးခွန်း · လေ့လာရေးကတ်',
+      quizHint: 'လန်ချန်း–မဲခေါင်ကျေးလက် နေ့စဉ်ကျန်းမာရေးနှင့် ဘေးကင်းရေးအသိပညာ မေးခွန်းများ။ နောက်မေးခွန်းအတွက် ကတ်ကိုနှိပ်ပါ; «ရှင်းလင်းချက်» ဖွင့်၍ လေ့လာနိုင်သည်။',
+      quizAns: 'အဖြေမှန်', quizExp: 'ရှင်းလင်းချက် ကြည့်ရန်',
+      quizProgress: 'မေးခွန်း {cur} / {total}',
+      quizCat: { med: 'ဆေးဝါးဘေးကင်းရေး', food: 'အစားအစာဘေးကင်းရေး', agri: 'လယ်ယာထွက်ကုန်ဘေးကင်းရေး' },
+      disclaimer: 'မသက်ဆိုင်ကြောင်း: ဤကိရိယာသည် တိကျမှုသတိပေးချက်နှင့် ရင်းမြစ်ညွှန်ပြမှုသာ ပေးပါသည်; ဆေးဘက်ဆိုင်ရာအကြံဉာဏ်မဟုတ်ပါ။ ကျန်းမာရေးပြဿနာများအတွက် ကျွမ်းကျင်သူများနှင့် တိုင်ပင်ပါ။',
+      footnote: 'စည်းမျဉ်းများကို IUCN Red List, GBIF, WHO နှင့် တရုတ် CDC တို့မှ ပြုစုသည်။',
+      updated: 'အကြောင်းအရာ ၂၀၂၆ အောက်တိုဘာတွင် အပ်ဒိတ်'
+    },
+    km: {
+      brand: 'អ្នកផ្ទៀងផ្ទាត់ព័ត៌មានលានឆាង–មេគង្គ',
+      langLabel: 'ភាសា', langSoon: 'ឆាប់ៗនេះ',
+      heroTitle: 'ផ្ទៀងផ្ទាត់ការពិតមុនពេលផ្សព្វផ្សាយ',
+      heroSub: 'បិទភ្ជាប់អត្ថបទវិទ្យាសាស្ត្រ ឬសុខភាពដែលត្រៀមផ្សព្វផ្សាយ; ឧបករណ៍នេះនឹងផ្ទៀងផ្ទាត់ជាមួយ IUCN, GBIF, WHO, CDC ចិន និងប្រភពយោងដែលអាចទុកចិត្តបាន ដោយចង្អុលបង្ហាញចំណុចគួរសង្ស័យជាលំដាប់ ព្រមទាំងតំណប្រភព។',
+      inputLabel: 'អត្ថបទដែលត្រូវពិនិត្យ',
+      placeholder: 'បិទភ្ជាប់អត្ថបទវិទ្យាសាស្ត្រ / សុខភាព ដែលចង់ផ្ទៀងផ្ទាត់នៅទីនេះ…',
+      checkBtn: 'ចាប់ផ្ដើមពិនិត្យ', sampleBtn: 'បញ្ចូលគំរូ', clearBtn: 'សម្អាត',
+      resultTitle: 'លទ្ធផលពិនិត្យ', resultCount: 'រកឃើញ {n} ការព្រមានហានិភ័យ',
+      noIssue: 'រកមិនឃើញចំណុចហានិភ័យដែលស្គាល់ទេ។ ឧបករណ៍នេះពិនិត្យតែក្បួនដែលបានបញ្ចូលប៉ុណ្ណោះ; គួរផ្ទៀងផ្ទាត់បន្ថែមជាមួយប្រភពយោងដែលអាចទុកចិត្តបាន។',
+      emptyHint: 'សូមបិទភ្ជាប់អត្ថបទជាមុនសិន។',
+      severity: { error: 'ការពិតគួរសង្ស័យ', warning: 'ការព្រមាន', info: 'ព័ត៌មានបន្ថែម' },
+      category: { species: 'ប្រភេទសត្វ', health: 'សុខភាព', taxonomy: 'វគ្គីសាស្ត្រ · ឈ្មោះវិទ្យាសាស្ត្រ', med: 'សុវត្ថិភាពឱសថ', food: 'សុវត្ថិភាពចំណីអាហារ', agri: 'សុវត្ថិភាពផលិតផលកសិកម្ម' },
+      fixLabel: 'ការណែនាំកែតម្រូវ', sourceLabel: 'ប្រភពយោងដែលអាចទុកចិត្តបាន',
+      sciTitle: 'ពិនិត្យឈ្មោះវិទ្យាសាស្ត្រ (GBIF អនឡាញ)',
+      sciNone: 'រកមិនឃើញឈ្មោះឡាតាំងដែលគួរសង្ស័យទេ។',
+      sciPending: 'កំពុងពិនិត្យឈ្មោះតាមអនឡាញ…',
+      sciOffline: 'ការពិនិត្យឈ្មោះតាមអនឡាញមិនអាចប្រើបាន រំលង (ការពិនិត្យក្នុងប្រព័ន្ធមិនប៉ះពាល់)។',
+      sciOk: 'បានបញ្ជាក់ក្នុងប្រព័ន្ធ GBIF backbone។',
+      sciWarn: 'រកមិនឃើញថាជាឈ្មោះត្រឹមត្រូវក្នុង GBIF — សូមពិនិត្យការប្រកប។',
+      sciOpen: 'បើកទំព័រប្រភេទសត្វ', sciSearch: 'ស្វែងរកក្នុង GBIF',
+      quizTitle: 'សំណួរចៃដន្យ · កាតសិក្សា',
+      quizHint: 'សំណួរពីចំណេះដឹងសុខភាព និងសុវត្ថិភាពប្រចាំថ្ងៃនៅជនបទលានឆាង–មេគង្គ។ ចុចកាតសម្រាប់សំណួរបន្ទាប់; បើក «ការពន្យល់» ដើម្បីរៀនបន្ថែម។',
+      quizAns: 'ចម្លើយត្រឹមត្រូវ', quizExp: 'មើលការពន្យល់',
+      quizProgress: 'សំណួរទី {cur} / {total}',
+      quizCat: { med: 'សុវត្ថិភាពឱសថ', food: 'សុវត្ថិភាពចំណីអាហារ', agri: 'សុវត្ថិភាពផលិតផលកសិកម្ម' },
+      disclaimer: 'ការបដិសេធ: ឧបករណ៍នេះផ្តល់តែការព្រមានអំពីភាពត្រឹមត្រូវ និងការណែនាំប្រភពប៉ុណ្ណោះ មិនមែនជាដំបូន្មានវេជ្ជសាស្ត្រទេ។ សម្រាប់បញ្ហាសុខភាព សូមពិគ្រោះជាមួយអ្នកជំនាញ។',
+      footnote: 'ក្បួនពិនិត្យចងក្រងពី IUCN Red List, GBIF, WHO និង CDC ចិន។',
+      updated: 'ខ្លឹមសារធ្វើបច្ចុប្បន្នភាព តុលា ២០២៦'
+    },
+    vi: {
+      brand: 'Công cụ kiểm chứng Lan Thương–Mê Kông',
+      langLabel: 'Ngôn ngữ', langSoon: 'Sắp ra mắt',
+      heroTitle: 'Kiểm chứng sự thật trước khi đăng tải',
+      heroSub: 'Dán bản thảo khoa học hoặc sức khỏe của bạn; công cụ này đối chiếu với IUCN, GBIF, WHO, CDC Trung Quốc và các nguồn uy tín khác, đánh dấu từng điểm nghi vấn kèm liên kết nguồn.',
+      inputLabel: 'Nội dung cần kiểm tra',
+      placeholder: 'Dán nội dung khoa học / sức khỏe cần kiểm chứng vào đây…',
+      checkBtn: 'Bắt đầu kiểm tra', sampleBtn: 'Điền ví dụ', clearBtn: 'Xóa',
+      resultTitle: 'Kết quả kiểm tra', resultCount: 'Tìm thấy {n} cảnh báo rủi ro',
+      noIssue: 'Không tìm thấy mục rủi ro đã biết. Công cụ chỉ bao phủ các quy tắc dựng sẵn; bạn vẫn nên đối chiếu thêm với nguồn uy tín.',
+      emptyHint: 'Vui lòng dán nội dung cần kiểm tra trước.',
+      severity: { error: 'Nghi vấn sự thật', warning: 'Lưu ý', info: 'Bổ sung' },
+      category: { species: 'Loài', health: 'Sức khỏe', taxonomy: 'Phân loại · Tên khoa học', med: 'An toàn dùng thuốc', food: 'An toàn thực phẩm', agri: 'An toàn nông sản' },
+      fixLabel: 'Gợi ý chỉnh sửa', sourceLabel: 'Nguồn uy tín',
+      sciTitle: 'Kiểm tra tên khoa học (GBIF trực tuyến)',
+      sciNone: 'Không phát hiện tên khoa học Latinh nghi vấn trong văn bản.',
+      sciPending: 'Đang kiểm tra tên trực tuyến…',
+      sciOffline: 'Không thể kiểm tra tên trực tuyến, đã bỏ qua (kiểm tra cục bộ không bị ảnh hưởng).',
+      sciOk: 'Đã xác nhận trong danh mục GBIF backbone.',
+      sciWarn: 'Không xác nhận là tên hợp lệ trong GBIF — hãy kiểm tra chính tả.',
+      sciOpen: 'Mở trang loài', sciSearch: 'Tìm trên GBIF',
+      quizTitle: 'Câu hỏi ngẫu nhiên · Thẻ học tập',
+      quizHint: 'Câu hỏi từ kiến thức sức khỏe & an toàn đời sống nông thôn Lan Thương–Mê Kông. Bấm thẻ để sang câu tiếp; mở "Giải thích" để tìm hiểu thêm.',
+      quizAns: 'Đáp án đúng', quizExp: 'Xem giải thích',
+      quizProgress: 'Câu {cur} / {total}',
+      quizCat: { med: 'An toàn dùng thuốc', food: 'An toàn thực phẩm', agri: 'An toàn nông sản' },
+      disclaimer: 'Tuyên bố miễn trừ: công cụ này chỉ cung cấp cảnh báo độ chính xác và gợi ý nguồn, không phải tư vấn y tế. Về vấn đề sức khỏe, hãy tham vấn chuyên gia y tế.',
+      footnote: 'Các quy tắc được biên soạn từ IUCN Red List, GBIF, WHO và CDC Trung Quốc.',
+      updated: 'Nội dung cập nhật tháng 10/2026'
     }
-    /* lo / th / my / km / vi 待译：暂未提供，界面自动回退中文 */
   },
   rules: [
     /* ================= 物种类 ================= */
@@ -380,6 +531,207 @@ window.CHECKER_DATA = {
       },
       sources: [
         { label: 'GBIF · Orcaella brevirostris', url: 'https://www.gbif.org/species/search?q=Orcaella%20brevirostris' }
+      ]
+    },
+
+    /* ================= 用药安全（源自学习卡题库） ================= */
+    {
+      id: 'med-fever-alternate', pattern: /两种?退烧药[^。，；不没未无别莫勿忌避非]{0,15}(交替|轮换|混着)/,
+      category: 'med', severity: 'error',
+      issue: { zh: '「两种退烧药交替吃」的表述存在用药风险。', en: 'Alternating two fever medicines carries a medication risk.' },
+      fix: {
+        zh: '布洛芬与对乙酰氨基酚交替使用若间隔不足（少于 4–6 小时），退烧作用叠加可致体温过低、大量出汗脱水。正确做法：选一种退烧药按说明书间隔服用，不自行交替混用，除非医生指导。',
+        en: 'If ibuprofen and paracetamol are alternated without enough spacing (under 4–6 hours), their effects add up and may cause hypothermia and dehydration. Use one fever medicine at a time per the label, unless a doctor directs otherwise.'
+      },
+      sources: [
+        { label: '国家药监局', url: 'https://www.nmpa.gov.cn' },
+        { label: '中国疾控中心', url: 'https://www.chinacdc.cn' }
+      ]
+    },
+    {
+      id: 'med-cephalosporin-alcohol', pattern: /头孢[^。，；不没未无别莫勿忌避非]{0,25}(配?酒|喝酒|饮酒)/,
+      category: 'med', severity: 'error',
+      issue: { zh: '头孢与酒精同服的表述疑似有风险（若本意是提醒禁忌则无碍）。', en: 'Taking cephalosporins with alcohol appears risky (if the sentence itself warns against it, ignore this).' },
+      fix: {
+        zh: '头孢会抑制酒精代谢，同服可致面部潮红、心悸、呼吸困难，严重时休克。服用头孢期间禁酒，并避开藿香正气水、酒酿、醪糟等含酒精的食品与药物。',
+        en: 'Cephalosporins block alcohol breakdown, which can cause flushing, palpitations and breathing difficulty, even shock. Avoid alcohol and alcohol-containing products (e.g. Huoxiang Zhengqi liquid, fermented rice) while taking cephalosporins.'
+      },
+      sources: [
+        { label: '国家药监局', url: 'https://www.nmpa.gov.cn' },
+        { label: '中国疾控中心', url: 'https://www.chinacdc.cn' }
+      ]
+    },
+    {
+      id: 'med-grapefruit', pattern: /降压药[^。，；不没未无别莫勿忌避非]{0,15}(西柚|柚子|葡萄柚)/,
+      category: 'med', severity: 'error',
+      issue: { zh: '降压药与西柚（葡萄柚）同服的表述存在风险。', en: 'Taking blood-pressure medicine together with grapefruit carries a risk.' },
+      fix: {
+        zh: '西柚成分会抑制肝脏代谢药物的酶，使降压药在体内蓄积、血压降得过低。服用降压药及部分他汀类、镇静催眠药期间应避免西柚及其果汁。',
+        en: 'Grapefruit inhibits the liver enzymes that break down medicines, letting antihypertensives accumulate and drop blood pressure too low. Avoid grapefruit and its juice while taking such medicines.'
+      },
+      sources: [
+        { label: '国家药监局', url: 'https://www.nmpa.gov.cn' },
+        { label: '中国疾控中心', url: 'https://www.chinacdc.cn' }
+      ]
+    },
+    {
+      id: 'med-antibiotic-stop', pattern: /抗生素[^。，；]{0,12}(烧退|好转|不烧|病好)[^。，；不没未无别莫勿忌避非]{0,12}(就?停|不吃)/,
+      category: 'med', severity: 'error',
+      issue: { zh: '「症状好转就停抗生素」的表述存在耐药风险。', en: 'Stopping antibiotics as soon as symptoms improve risks drug resistance.' },
+      fix: {
+        zh: '症状好转不等于细菌被彻底清除，擅自停药易致感染复发并诱导细菌耐药。抗生素应遵医嘱服满整个疗程。',
+        en: 'Improved symptoms do not mean bacteria are eradicated; stopping early risks relapse and drug resistance. Complete the full course exactly as prescribed.'
+      },
+      sources: [
+        { label: '国家药监局', url: 'https://www.nmpa.gov.cn' },
+        { label: '中国疾控中心', url: 'https://www.chinacdc.cn' }
+      ]
+    },
+    {
+      id: 'med-cola-calcium', pattern: /钙片[^。，；不没未无别莫勿忌避非]{0,20}(可乐|碳酸饮料)/,
+      category: 'med', severity: 'warning',
+      issue: { zh: '补钙期间大量饮用可乐等碳酸饮料的做法值得提醒。', en: 'Drinking cola or other fizzy drinks while taking calcium deserves a caution.' },
+      fix: {
+        zh: '碳酸饮料中的磷酸会与钙结合成难吸收的沉淀排出体外，并促使骨骼中的钙流失。补钙期间尽量避免碳酸饮料。',
+        en: 'Phosphoric acid in fizzy drinks binds calcium into unabsorbable compounds and draws calcium out of bone. Avoid fizzy drinks while supplementing calcium.'
+      },
+      sources: [
+        { label: '国家药监局', url: 'https://www.nmpa.gov.cn' },
+        { label: '中国疾控中心', url: 'https://www.chinacdc.cn' }
+      ]
+    },
+
+    /* ================= 食品安全（源自学习卡题库） ================= */
+    {
+      id: 'food-overnight-veg', pattern: /隔夜菜[^。，；不没未无别莫勿忌避非]{0,15}(没事|没毒|没问题|放心)/,
+      category: 'food', severity: 'error',
+      issue: { zh: '「隔夜菜没事」的表述存在食品安全风险。', en: 'The claim that overnight leftovers are harmless carries a food-safety risk.' },
+      fix: {
+        zh: '叶类蔬菜隔夜后亚硝酸盐含量明显上升，可能引起肠源性紫绀；亚硝酸盐在体内还可转化为致癌物亚硝胺。剩菜应趁热冷藏、24 小时内吃完并彻底加热。',
+        en: 'Nitrite levels in leafy leftovers rise overnight and can cause enterogenous cyanosis; nitrites can also form carcinogenic nitrosamines. Chill leftovers promptly, eat within 24 hours and reheat thoroughly.'
+      },
+      sources: [
+        { label: '中国疾控中心', url: 'https://www.chinacdc.cn' },
+        { label: 'WHO · 食品安全', url: 'https://www.who.int/news-room/fact-sheets/detail/food-safety' }
+      ]
+    },
+    {
+      id: 'food-sprout-potato', pattern: /(发芽|发青|变绿)[^。，；]{0,6}土豆[^。，；不没未无别莫勿忌避非]{0,15}(能吃|可以吃|没事|没问题)/,
+      category: 'food', severity: 'error',
+      issue: { zh: '「发芽土豆挖掉芽眼就能吃」是危险的误区。', en: '"Just cut out the sprouts and it\'s edible" is a dangerous myth for potatoes.' },
+      fix: {
+        zh: '发芽、变绿后龙葵素已扩散至整块土豆，挖芽、削皮无法去除，可致恶心呕吐甚至呼吸抑制。发芽变绿的土豆应整块丢弃。',
+        en: 'Once sprouted or greened, solanine spreads through the whole tuber and cannot be removed by cutting. It can cause vomiting and even respiratory depression — discard the whole potato.'
+      },
+      sources: [
+        { label: '国家食品安全风险评估中心', url: 'https://www.cfsa.net.cn' },
+        { label: '中国疾控中心', url: 'https://www.chinacdc.cn' }
+      ]
+    },
+    {
+      id: 'food-board-cross', pattern: /(一块|同一块|同块)砧板[^。，；不没未无别莫勿忌避非]{0,25}生肉|(一块|同一块|同块)砧板[^。，；不没未无别莫勿忌避非]{0,25}生熟[^。，；]{0,4}(混|共用|都用|全用)/,
+      category: 'food', severity: 'error',
+      issue: { zh: '「一块砧板生熟混用」存在交叉污染风险。', en: 'Using one cutting board for raw and cooked food risks cross-contamination.' },
+      fix: {
+        zh: '生肉携带的沙门氏菌等致病菌会经砧板刀具污染即食食品。家庭应准备生熟两套砧板刀具，接触生肉后彻底清洗消毒。',
+        en: 'Pathogens such as Salmonella on raw meat transfer to ready-to-eat food via boards and knives. Keep separate boards and knives for raw and cooked food, and wash thoroughly after handling raw meat.'
+      },
+      sources: [
+        { label: 'WHO · 食品安全', url: 'https://www.who.int/news-room/fact-sheets/detail/food-safety' },
+        { label: '中国疾控中心', url: 'https://www.chinacdc.cn' }
+      ]
+    },
+    {
+      id: 'food-fungus-soak', pattern: /木耳[^。，；不没未无别莫勿忌避非]{0,25}(一整天|过夜)/,
+      category: 'food', severity: 'error',
+      issue: { zh: '木耳久泡（超过 4 小时）有中毒风险。', en: 'Soaking wood-ear mushrooms for too long (over 4 hours) is a poisoning risk.' },
+      fix: {
+        zh: '长时间泡发易滋生椰毒假单胞菌并产生耐高温毒素米酵菌酸，可致急性肝衰竭。木耳冷水泡 1–2 小时为宜，夏季需冷藏泡发；出现异味、发黏应立即丢弃。',
+        en: 'Long soaking allows Pseudomonas cocovenenans to produce heat-stable bongkrekic acid, which can cause acute liver failure. Soak in cold water for 1–2 hours (refrigerate in summer); discard if slimy or odorous.'
+      },
+      sources: [
+        { label: '国家食品安全风险评估中心', url: 'https://www.cfsa.net.cn' },
+        { label: '中国疾控中心', url: 'https://www.chinacdc.cn' }
+      ]
+    },
+    {
+      id: 'food-honey-baby', pattern: /(婴儿|宝宝)[^。，；不没未无别莫勿忌避非]{0,15}蜂蜜/,
+      category: 'food', severity: 'error',
+      issue: { zh: '给 1 岁以下婴儿喂蜂蜜存在中毒风险。', en: 'Feeding honey to infants under 1 year old risks poisoning.' },
+      fix: {
+        zh: '蜂蜜可能被肉毒杆菌孢子污染，婴儿肠道菌群尚未建立，孢子可发芽产生肉毒毒素，导致肌无力甚至呼吸麻痹。1 岁以下婴儿严禁食用蜂蜜及含蜂蜜食品。',
+        en: 'Honey can contain Clostridium botulinum spores; in infants\' immature guts the spores germinate and produce botulinum toxin, causing muscle weakness and even respiratory paralysis. No honey for infants under 1.'
+      },
+      sources: [
+        { label: '国家食品安全风险评估中心', url: 'https://www.cfsa.net.cn' },
+        { label: '中国疾控中心', url: 'https://www.chinacdc.cn' }
+      ]
+    },
+
+    /* ================= 农产品安全（源自学习卡题库） ================= */
+    {
+      id: 'agri-wash-only', pattern: /清水(冲|洗)[^。，；不没未无别莫勿忌避非]{0,12}(就下锅|就?能洗掉|冲掉|冲干净)[^。，；]{0,10}(农药|残留)/,
+      category: 'agri', severity: 'warning',
+      issue: { zh: '「清水冲一下就能洗掉农药」的表述不准确。', en: 'The claim that a quick rinse removes pesticides is inaccurate.' },
+      fix: {
+        zh: '多数农药为脂溶性，清水难以冲净。建议流动水冲洗 30 秒以上，再用 1% 小苏打水浸泡 5 分钟，最后清水冲洗；根茎类蔬菜去皮。',
+        en: 'Most pesticides are fat-soluble and resist plain rinsing. Wash under running water for 30+ seconds, soak in 1% baking-soda water for 5 minutes, then rinse; peel root vegetables.'
+      },
+      sources: [
+        { label: '农业农村部', url: 'http://www.moa.gov.cn' },
+        { label: '中国疾控中心', url: 'https://www.chinacdc.cn' }
+      ]
+    },
+    {
+      id: 'agri-mix-fertilizer', pattern: /(化肥[^。，；不没未无别莫勿忌避非]{0,10}农药|农药[^。，；不没未无别莫勿忌避非]{0,10}化肥)[^。，；不没未无别莫勿忌避非]{0,10}(混|一起撒|一起用)/,
+      category: 'agri', severity: 'error',
+      issue: { zh: '「化肥农药混用省事」的做法会造成药效损失与烧苗。', en: 'Mixing fertilisers with pesticides wastes efficacy and burns crops.' },
+      fix: {
+        zh: '多数化肥呈碱性会使农药分解失效；高浓度化肥还会「烧根」。化肥与农药应分开施用，间隔至少 3–5 天。',
+        en: 'Most fertilisers are alkaline and break down pesticides; concentrated fertiliser also burns roots. Apply them separately, at least 3–5 days apart.'
+      },
+      sources: [
+        { label: '农业农村部', url: 'http://www.moa.gov.cn' },
+        { label: '中国农药信息网', url: 'http://www.chinapesticide.org.cn' }
+      ]
+    },
+    {
+      id: 'agri-cheap-rice', pattern: /散装米[^。，；不没未无别莫勿忌避非]{0,20}(没问题|没差别|放心|很好)/,
+      category: 'agri', severity: 'warning',
+      issue: { zh: '「便宜散装米没问题」的表述需警惕。', en: 'Be cautious with claims that cheap bulk rice is fine.' },
+      fix: {
+        zh: '来源不明的散装米可能是陈化粮或发霉米抛光翻新（可能含黄曲霉毒素），甚至产自重金属污染区。购米应选有 SC 编号、生产日期与产地信息的正规包装产品。',
+        en: 'Cheap bulk rice of unknown origin may be aged or moulded grain repolished to look new (possible aflatoxin), or from heavy-metal-contaminated areas. Buy properly labelled, certified rice.'
+      },
+      sources: [
+        { label: '国家粮食和物资储备局', url: 'http://www.lswz.gov.cn' },
+        { label: '中国疾控中心', url: 'https://www.chinacdc.cn' }
+      ]
+    },
+    {
+      id: 'agri-interval', pattern: /刚(喷|打)[^。，；]{0,4}(完)?农药[^。，；不没未无别莫勿忌避非]{0,15}(就?摘|就?吃|马上)/,
+      category: 'agri', severity: 'error',
+      issue: { zh: '「刚打完农药就摘菜吃」非常危险。', en: 'Harvesting vegetables right after spraying pesticide is very dangerous.' },
+      fix: {
+        zh: '刚施药后农药残留量最高，此时采收食用易致急性中毒。必须严格遵守农药标签标注的安全间隔期（常见 7–15 天）方可采收。',
+        en: 'Residues peak immediately after spraying and can cause acute poisoning. Strictly observe the pre-harvest interval on the pesticide label (commonly 7–15 days) before harvesting.'
+      },
+      sources: [
+        { label: '中国农药信息网', url: 'http://www.chinapesticide.org.cn' },
+        { label: '农业农村部', url: 'http://www.moa.gov.cn' }
+      ]
+    },
+    {
+      id: 'agri-greenhouse-safe', pattern: /大棚菜[^。，；不没未无别莫勿忌避非]{0,15}(更安全|不用打药|没有农药|放心)/,
+      category: 'agri', severity: 'warning',
+      issue: { zh: '「大棚菜不打药更安全」是常见误区。', en: '"Greenhouse vegetables are safer and need no pesticides" is a common myth.' },
+      fix: {
+        zh: '大棚高温高湿、通风差，病虫害易发，用药可能更频繁；且缺少雨水冲刷，农药降解更慢。无论设施或露地蔬菜都应充分清洗，并选择正规渠道购买。',
+        en: 'Greenhouses are warm, humid and poorly ventilated, favouring pests and often requiring more sprays; without rain, residues degrade slower. Wash all vegetables well and buy from certified channels.'
+      },
+      sources: [
+        { label: '农业农村部', url: 'http://www.moa.gov.cn' },
+        { label: '中国疾控中心', url: 'https://www.chinacdc.cn' }
       ]
     }
   ],
