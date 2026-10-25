@@ -43,6 +43,14 @@ html[lang="vi"] body { font-family: "Segoe UI", "Noto Sans", "Microsoft YaHei", 
   backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--line);
 }
+.back-home {
+  display: inline-flex; align-items: center;
+  font-size: .8rem; color: #4a5a45; text-decoration: none;
+  padding: 4px 12px; border: 1px solid #cdd8c2; border-radius: 999px;
+  background: #f8faf4; white-space: nowrap;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.back-home:hover { color: #3a6b2a; border-color: #8fae7c; background: #f0f6e9; }
 
 .brand {
   display: flex; align-items: center; gap: 8px;

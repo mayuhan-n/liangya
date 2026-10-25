@@ -23,6 +23,7 @@ window.CHECKER_DATA = {
   ui: {
     zh: {
       brand: '澜湄科普核验助手',
+      backHome: '返回主站',
       langLabel: '语言', langSoon: '待译',
       heroTitle: '发布前，先过一遍事实关',
       heroSub: '粘贴拟发布的科普或健康文案，本工具将对照 IUCN、GBIF、WHO、中国疾控中心等权威资料，逐条标注疑似问题并附来源链接。',
@@ -53,6 +54,7 @@ window.CHECKER_DATA = {
     },
     en: {
       brand: 'Lancang–Mekong Fact Checker',
+      backHome: 'Home',
       langLabel: 'Language', langSoon: 'Coming soon',
       heroTitle: 'Pass the facts before you publish',
       heroSub: 'Paste your science or health draft; this tool flags suspected inaccuracies one by one against IUCN, GBIF, WHO and China CDC, with source links attached.',
